@@ -449,16 +449,77 @@
             color: var(--putih);
         }
 
+        /* SYARAT LATAR BELAKANG TEMPAT LATIHAN */
+        .syarat-banner {
+            background-color: #FFFBEB;
+            border: 1.5px solid #F59E0B;
+            color: #92400E;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .syarat-banner i {
+            color: #D97706;
+            font-size: 1.15rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .syarat-checklist-box {
+            background-color: #F8FAFC;
+            border: 1px solid var(--border-warna);
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .syarat-check-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--teks-utama);
+            cursor: pointer;
+            line-height: 1.45;
+        }
+
+        .syarat-check-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: var(--biru-utama);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
         .absen-feedback {
             display: none;
             padding: 14px 16px;
             border-radius: 12px;
-            background-color: #DCFCE7;
-            color: #166534;
-            border: 1px solid #86EFAC;
             font-weight: 600;
             font-size: 0.9rem;
             margin-bottom: 18px;
+        }
+
+        .absen-feedback.sukses {
+            display: block;
+            background-color: #DCFCE7;
+            color: #166534;
+            border: 1px solid #86EFAC;
+        }
+
+        .absen-feedback.peringatan {
+            display: block;
+            background-color: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FCA5A5;
         }
 
         /* TABEL RIWAYAT ABSEN */
@@ -936,7 +997,7 @@
                         </div>
                         <div class="absen-controls">
                             <select id="status-absen" class="select-status" aria-label="Status Kehadiran">
-                                <option value="Hadir">Hadir (Di Lokasi)</option>
+                                <option value="Hadir">Hadir (Di Tempat Latihan)</option>
                                 <option value="Izin">Izin (Keperluan Sekolah/Keluarga)</option>
                             </select>
                             <button id="btn-absen-sekarang" class="btn-absen">
@@ -946,7 +1007,30 @@
                         </div>
                     </div>
 
+                    <div class="syarat-banner">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <div>
+                            <strong>Syarat Absensi Tempat Latihan:</strong> Absen kehadiran wajib mencantumkan <strong>nama / titik tempat latihan</strong> dan mencentang pernyataan bahwa kamu berada di <strong>latar belakang tempat latihan</strong> ambalan.
+                        </div>
+                    </div>
+
                     <div id="absen-feedback" class="absen-feedback"></div>
+
+                    <div class="card-box">
+                        <h3 style="color: var(--biru-gelap); margin-bottom: 14px;">Syarat Latar Belakang Tempat Latihan</h3>
+
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label for="input-lokasi-latihan">Nama / Titik Tempat Latihan</label>
+                            <input type="text" id="input-lokasi-latihan" class="form-input" placeholder="Contoh: Lapangan Upacara / Sanggar Pramuka">
+                        </div>
+
+                        <div class="syarat-checklist-box">
+                            <label class="syarat-check-label">
+                                <input type="checkbox" id="centang-latar-latihan">
+                                <span>Saya menyatakan berada di area dengan <strong>latar belakang tempat latihan</strong> ambalan yang sesuai.</span>
+                            </label>
+                        </div>
+                    </div>
 
                     <div class="card-box">
                         <h3 style="color: var(--biru-gelap); margin-bottom: 14px;">Riwayat Absensi Terbaru</h3>
@@ -956,7 +1040,7 @@
                                     <tr>
                                         <th>Tanggal</th>
                                         <th>Waktu</th>
-                                        <th>Kegiatan</th>
+                                        <th>Tempat Latihan</th>
                                         <th>Status</th>
                                     </tr>
                                 </thead>
@@ -964,19 +1048,19 @@
                                     <tr>
                                         <td>07 Desember 2026</td>
                                         <td>15:12 WIB</td>
-                                        <td>Latihan Rutin & Pionering</td>
+                                        <td>Lapangan Utama Sekolah</td>
                                         <td><span class="badge-hadir">Hadir</span></td>
                                     </tr>
                                     <tr>
                                         <td>30 November 2026</td>
                                         <td>15:05 WIB</td>
-                                        <td>Navigasi Kompas & Sandi</td>
+                                        <td>Sanggar Ambalan</td>
                                         <td><span class="badge-hadir">Hadir</span></td>
                                     </tr>
                                     <tr>
                                         <td>23 November 2026</td>
                                         <td>15:20 WIB</td>
-                                        <td>Bakti Lingkungan & Krida</td>
+                                        <td>Keterangan Sekolah</td>
                                         <td><span class="badge-izin">Izin</span></td>
                                     </tr>
                                 </tbody>
@@ -1259,7 +1343,9 @@
         updateClock();
         setInterval(updateClock, 1000);
 
-        // Logika Tombol Absen
+        // Logika Tombol Absen dengan Syarat Latar Tempat Latihan
+        const inputLokasiLatihan = document.getElementById('input-lokasi-latihan');
+        const centangLatarLatihan = document.getElementById('centang-latar-latihan');
         const btnAbsen = document.getElementById('btn-absen-sekarang');
         const selectStatus = document.getElementById('status-absen');
         const feedbackAbsen = document.getElementById('absen-feedback');
@@ -1267,8 +1353,27 @@
         const totalHadirEl = document.getElementById('total-hadir');
         let jumlahHadir = 12;
 
+        function tampilkanPesanAbsen(tipe, html) {
+            feedbackAbsen.className = `absen-feedback ${tipe}`;
+            feedbackAbsen.innerHTML = html;
+        }
+
         btnAbsen.addEventListener('click', () => {
             const status = selectStatus.value;
+            const lokasiLatihan = inputLokasiLatihan.value.trim();
+
+            if (status === 'Hadir') {
+                if (!lokasiLatihan) {
+                    tampilkanPesanAbsen('peringatan', '<i class="fa-solid fa-circle-xmark"></i> Syarat absen belum terpenuhi: isikan <strong>nama / titik tempat latihan</strong>.');
+                    inputLokasiLatihan.focus();
+                    return;
+                }
+                if (!centangLatarLatihan.checked) {
+                    tampilkanPesanAbsen('peringatan', '<i class="fa-solid fa-circle-xmark"></i> Syarat absen belum terpenuhi: centang pernyataan bahwa kamu berada di <strong>latar belakang tempat latihan</strong>.');
+                    return;
+                }
+            }
+
             const now = new Date();
             const tanggalStr = now.toLocaleDateString('id-ID', {
                 day: '2-digit',
@@ -1281,11 +1386,13 @@
             }) + ' WIB';
 
             const badgeClass = status === 'Hadir' ? 'badge-hadir' : 'badge-izin';
+            const ketLokasi = lokasiLatihan || (status === 'Izin' ? 'Izin Tidak di Tempat Latihan' : 'Tempat Latihan');
+
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td>${tanggalStr}</td>
                 <td>${waktuStr}</td>
-                <td>Latihan & Apel Ambalan</td>
+                <td>${ketLokasi}</td>
                 <td><span class="${badgeClass}">${status}</span></td>
             `;
             riwayatBody.prepend(row);
@@ -1298,8 +1405,7 @@
             btnAbsen.classList.add('sudah-absen');
             btnAbsen.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Tercatat (${status})</span>`;
 
-            feedbackAbsen.style.display = 'block';
-            feedbackAbsen.innerHTML = `<i class="fa-solid fa-circle-check"></i> Absensi dengan status <strong>${status}</strong> berhasil dicatat pada pukul <strong>${waktuStr}</strong>.`;
+            tampilkanPesanAbsen('sukses', `<i class="fa-solid fa-circle-check"></i> Absensi <strong>${status}</strong> (${ketLokasi}) berhasil dicatat pada pukul <strong>${waktuStr}</strong>.`);
         });
 
         // Logika Profil Anggota
