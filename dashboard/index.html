@@ -51,6 +51,7 @@
             line-height: 1.5;
             display: flex;
             min-height: 100vh;
+            padding-bottom: 76px; /* Ruang untuk footer navigasi cepat bawah */
         }
 
         h1, h2, h3, h4, .font-heading {
@@ -115,11 +116,12 @@
         }
 
         .sidebar-menu {
-            padding: 16px 12px;
+            padding: 14px 12px;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
+            overflow-y: auto;
         }
 
         .menu-label {
@@ -128,17 +130,17 @@
             letter-spacing: 1px;
             color: rgba(255, 255, 255, 0.55);
             font-weight: 700;
-            padding: 8px 12px 4px;
+            padding: 6px 12px 2px;
         }
 
         .nav-item {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 10px 14px;
+            padding: 9px 13px;
             border-radius: 10px;
             font-weight: 600;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             color: rgba(255, 255, 255, 0.88);
             cursor: pointer;
             border: none;
@@ -161,7 +163,7 @@
         }
 
         .sidebar-footer {
-            padding: 14px 12px;
+            padding: 12px;
             border-top: 1px solid rgba(255, 255, 255, 0.14);
         }
 
@@ -171,7 +173,7 @@
             justify-content: center;
             gap: 8px;
             width: 100%;
-            padding: 10px;
+            padding: 9px;
             border-radius: 10px;
             background: rgba(255, 255, 255, 0.12);
             color: var(--putih);
@@ -262,6 +264,7 @@
             font-size: 0.8rem;
             font-weight: 700;
             color: var(--biru-gelap);
+            cursor: pointer;
         }
 
         .user-avatar {
@@ -281,6 +284,7 @@
             max-width: 1200px;
             width: 100%;
             margin: 0 auto;
+            flex-grow: 1;
         }
 
         .view-section {
@@ -355,7 +359,7 @@
         .kpi-card.green .kpi-icon { background: var(--hijau-soft); color: var(--hijau-sukses); }
 
         /* =========================================
-           5. PANEL, TABEL & PROGRES
+           5. PANEL, TABEL, PROGRES & GALERI
            ========================================= */
         .panel {
             background: var(--putih);
@@ -420,11 +424,11 @@
 
         .btn-aksi:hover { background: var(--biru-gelap); }
 
-        .btn-merah {
-            background: var(--merah-sayap);
+        .btn-hijau {
+            background: var(--hijau-sukses);
         }
 
-        .btn-merah:hover { background: var(--merah-gelap); }
+        .btn-hijau:hover { background: #15803D; }
 
         .table-responsive {
             overflow-x: auto;
@@ -544,8 +548,183 @@
             color: var(--teks-sekunder);
         }
 
+        .dok-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .dok-card {
+            border: 1px solid var(--border-warna);
+            border-radius: 12px;
+            padding: 14px;
+            background: var(--abu-latar);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .dok-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: #DBEAFE;
+            color: var(--biru-utama);
+            padding: 2px 8px;
+            border-radius: 50px;
+            margin-bottom: 6px;
+        }
+
+        .foto-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .foto-card {
+            border: 1px solid var(--border-warna);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--putih);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .foto-thumb {
+            height: 150px;
+            background: linear-gradient(135deg, var(--biru-gelap), var(--biru-utama));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--kuning-jangkar);
+            font-size: 2.4rem;
+        }
+
+        .foto-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .foto-caption {
+            padding: 12px;
+        }
+
+        .foto-caption h4 {
+            font-size: 0.88rem;
+            color: var(--biru-gelap);
+            margin-bottom: 3px;
+        }
+
+        .foto-caption span {
+            font-size: 0.76rem;
+            color: var(--teks-sekunder);
+        }
+
+        .profile-box {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-warna);
+        }
+
+        .profile-avatar-lg {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--putih);
+            border: 3px solid var(--kuning-jangkar);
+            padding: 4px;
+            object-fit: contain;
+        }
+
         /* =========================================
-           6. MODAL TAMBAH ANGGOTA
+           6. FOOTER NAVIGASI CEPAT BAWAH (ALA GAMBAR)
+           ========================================= */
+        .quick-footer-nav {
+            position: fixed;
+            bottom: 0;
+            left: 245px;
+            right: 0;
+            height: 64px;
+            background: var(--putih);
+            border-top: 1px solid var(--border-warna);
+            box-shadow: 0 -4px 18px rgba(4, 30, 66, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 12px;
+            z-index: 950;
+        }
+
+        .qf-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            background: transparent;
+            border: none;
+            color: var(--teks-sekunder);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            min-width: 64px;
+        }
+
+        .qf-item i {
+            font-size: 1.15rem;
+        }
+
+        .qf-item:hover,
+        .qf-item.active {
+            color: var(--biru-utama);
+        }
+
+        .qf-item.active i {
+            color: var(--biru-utama);
+        }
+
+        /* Tombol Tengah Menonjol (Seperti Tombol PAY di Gambar) */
+        .qf-center-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            width: 58px;
+            height: 58px;
+            margin-top: -22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--biru-utama), var(--biru-gelap));
+            color: var(--putih);
+            border: 4px solid var(--kuning-jangkar);
+            box-shadow: 0 6px 16px rgba(11, 79, 159, 0.35);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .qf-center-btn i {
+            font-size: 1.1rem;
+            color: var(--kuning-jangkar);
+        }
+
+        .qf-center-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        /* =========================================
+           7. MODAL & OVERLAY
            ========================================= */
         .modal-backdrop {
             display: none;
@@ -616,27 +795,46 @@
 
         .overlay-mobile.show { display: block; }
 
+        .toast-notif {
+            position: fixed;
+            bottom: 78px;
+            right: 20px;
+            background: var(--biru-gelap);
+            color: var(--putih);
+            border-left: 4px solid var(--kuning-jangkar);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-md);
+            z-index: 3000;
+            display: none;
+        }
+
         /* =========================================
-           7. RESPONSIVE
+           8. RESPONSIVE
            ========================================= */
         @media (max-width: 992px) {
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
             .grid-2-col { grid-template-columns: 1fr; }
+            .dok-grid, .foto-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.open { transform: translateX(0); }
             .main-wrapper { margin-left: 0; }
+            .quick-footer-nav { left: 0; }
             .toggle-sidebar-btn { display: inline-flex; align-items: center; justify-content: center; }
             .badge-ambalan { display: none; }
-            .kpi-grid { grid-template-columns: 1fr; }
+            .kpi-grid, .dok-grid, .foto-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
     <div id="overlay-mobile" class="overlay-mobile"></div>
+    <div id="toast-notif" class="toast-notif"></div>
 
     <!-- SIDEBAR -->
     <aside id="sidebar" class="sidebar">
@@ -650,17 +848,28 @@
 
         <div class="sidebar-menu">
             <span class="menu-label">Menu Utama</span>
-            <button class="nav-item active" onclick="gantiHalaman('ringkasan', 'Ringkasan Dashboard', this)">
+            <button id="nav-ringkasan" class="nav-item active" onclick="gantiHalaman('ringkasan', 'Ringkasan Dashboard', this)">
                 <i class="fa-solid fa-chart-pie"></i> Ringkasan
             </button>
-            <button class="nav-item" onclick="gantiHalaman('anggota', 'Data Anggota Ambalan', this)">
+            <button id="nav-anggota" class="nav-item" onclick="gantiHalaman('anggota', 'Data Anggota Ambalan', this)">
                 <i class="fa-solid fa-users"></i> Data Anggota
             </button>
-            <button class="nav-item" onclick="gantiHalaman('agenda', 'Agenda & Presensi', this)">
-                <i class="fa-solid fa-calendar-check"></i> Agenda & Presensi
+            <button id="nav-absen" class="nav-item" onclick="gantiHalaman('absen', 'Absen & Agenda Latihan', this)">
+                <i class="fa-solid fa-calendar-check"></i> Absen
             </button>
-            <button class="nav-item" onclick="gantiHalaman('kecakapan', 'Progres SKU & SKK', this)">
+            <button id="nav-kecakapan" class="nav-item" onclick="gantiHalaman('kecakapan', 'Progres SKU & SKK', this)">
                 <i class="fa-solid fa-award"></i> Progres SKU & SKK
+            </button>
+
+            <span class="menu-label">Arsip & Profil</span>
+            <button id="nav-dokumentasi" class="nav-item" onclick="gantiHalaman('dokumentasi', 'Dokumentasi Ambalan', this)">
+                <i class="fa-solid fa-folder-open"></i> Dokumentasi
+            </button>
+            <button id="nav-foto" class="nav-item" onclick="gantiHalaman('foto', 'Galeri Foto Kegiatan', this)">
+                <i class="fa-solid fa-images"></i> Foto
+            </button>
+            <button id="nav-profile" class="nav-item" onclick="gantiHalaman('profile', 'Profil Ambalan & Akun', this)">
+                <i class="fa-solid fa-id-card"></i> Profile
             </button>
         </div>
 
@@ -683,7 +892,7 @@
 
             <div class="topbar-right">
                 <span class="badge-ambalan"><i class="fa-solid fa-compass"></i> Pramuka Penegak</span>
-                <div class="user-chip">
+                <div class="user-chip" onclick="gantiHalaman('profile', 'Profil Ambalan & Akun', document.getElementById('nav-profile'))">
                     <span class="user-avatar"><i class="fa-solid fa-user-shield"></i></span>
                     <span>Dewan Ambalan</span>
                 </div>
@@ -819,12 +1028,14 @@
                 </div>
             </section>
 
-            <!-- VIEW 3: AGENDA & PRESENSI -->
-            <section id="view-agenda" class="view-section">
+            <!-- VIEW 3: ABSEN -->
+            <section id="view-absen" class="view-section">
                 <div class="panel">
                     <div class="panel-header">
-                        <h2 class="panel-title">Rekap Presensi Latihan Terakhir</h2>
-                        <span class="badge-ambalan">Pertemuan Ke-14</span>
+                        <h2 class="panel-title">Absensi Latihan Rutin (Pertemuan Ke-14)</h2>
+                        <button class="btn-aksi btn-hijau" onclick="simpanAbsen()">
+                            <i class="fa-solid fa-check-double"></i> Simpan Absen
+                        </button>
                     </div>
                     <div class="table-responsive">
                         <table>
@@ -833,27 +1044,48 @@
                                     <th>Nama Anggota</th>
                                     <th>Satuan</th>
                                     <th>Materi Latihan</th>
-                                    <th>Kehadiran</th>
+                                    <th>Status Kehadiran</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>Raka Pratama</td>
+                                    <td><strong>Raka Pratama</strong></td>
                                     <td><span class="tag-satuan tag-putra">Yos Sudarso</span></td>
                                     <td>Kompas & Peta Pita</td>
-                                    <td><span class="status-aktif">Hadir</span></td>
+                                    <td>
+                                        <select class="select-filter">
+                                            <option value="Hadir">Hadir</option>
+                                            <option value="Izin">Izin</option>
+                                            <option value="Sakit">Sakit</option>
+                                            <option value="Alpha">Alpha</option>
+                                        </select>
+                                    </td>
                                 </tr>
                                 <tr>
-                                    <td>Nadia Kusuma</td>
+                                    <td><strong>Nadia Kusuma</strong></td>
                                     <td><span class="tag-satuan tag-putri">Fatmawati</span></td>
                                     <td>Semaphore & Sandi Morse</td>
-                                    <td><span class="status-aktif">Hadir</span></td>
+                                    <td>
+                                        <select class="select-filter">
+                                            <option value="Hadir">Hadir</option>
+                                            <option value="Izin">Izin</option>
+                                            <option value="Sakit">Sakit</option>
+                                            <option value="Alpha">Alpha</option>
+                                        </select>
+                                    </td>
                                 </tr>
                                 <tr>
-                                    <td>Dimas Saputra</td>
+                                    <td><strong>Dimas Saputra</strong></td>
                                     <td><span class="tag-satuan tag-putra">Yos Sudarso</span></td>
                                     <td>Pionering Menara Kaki Tiga</td>
-                                    <td><span class="status-aktif">Hadir</span></td>
+                                    <td>
+                                        <select class="select-filter">
+                                            <option value="Hadir">Hadir</option>
+                                            <option value="Izin">Izin</option>
+                                            <option value="Sakit">Sakit</option>
+                                            <option value="Alpha">Alpha</option>
+                                        </select>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -897,8 +1129,154 @@
                 </div>
             </section>
 
+            <!-- VIEW 5: DOKUMENTASI -->
+            <section id="view-dokumentasi" class="view-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Arsip & Dokumentasi Ambalan</h2>
+                        <span class="badge-ambalan">Tahun Bakti 2026</span>
+                    </div>
+                    <div class="dok-grid">
+                        <div class="dok-card">
+                            <div>
+                                <span class="dok-badge">Program Kerja</span>
+                                <h4>Proker Ambalan Yos Sudarso – Fatmawati</h4>
+                                <p style="font-size: 0.8rem; color: var(--teks-sekunder); margin-top: 4px;">
+                                    Jadwal latihan rutin, PTA, dan bakti masyarakat satu tahun.
+                                </p>
+                            </div>
+                            <button class="btn-aksi" onclick="tampilToast('Membuka dokumen Program Kerja Ambalan...')">
+                                <i class="fa-solid fa-file-lines"></i> Lihat Dokumen
+                            </button>
+                        </div>
+                        <div class="dok-card">
+                            <div>
+                                <span class="dok-badge">Adat Ambalan</span>
+                                <h4>Buku Saku & Kode Kehormatan</h4>
+                                <p style="font-size: 0.8rem; color: var(--teks-sekunder); margin-top: 4px;">
+                                    Ketentuan seragam, tata tertib sangga, Tri Satya, dan Dasa Darma.
+                                </p>
+                            </div>
+                            <button class="btn-aksi" onclick="tampilToast('Membuka Buku Saku Adat Ambalan...')">
+                                <i class="fa-solid fa-book-open"></i> Baca Panduan
+                            </button>
+                        </div>
+                        <div class="dok-card">
+                            <div>
+                                <span class="dok-badge">Laporan</span>
+                                <h4>Berita Acara & Rekap PTA</h4>
+                                <p style="font-size: 0.8rem; color: var(--teks-sekunder); margin-top: 4px;">
+                                    Rekapitulasi tamu ambalan baru dan evaluasi kegiatan perkemahan.
+                                </p>
+                            </div>
+                            <button class="btn-aksi" onclick="tampilToast('Membuka Laporan Kegiatan PTA...')">
+                                <i class="fa-solid fa-clipboard-check"></i> Buka Laporan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 6: FOTO KEGIATAN -->
+            <section id="view-foto" class="view-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Galeri Foto Kegiatan</h2>
+                        <span class="badge-ambalan">Koleksi Ambalan</span>
+                    </div>
+                    <div class="foto-grid">
+                        <div class="foto-card">
+                            <div class="foto-thumb">
+                                <img src="https://gambar.yosfatma.my.id/logo.jpg" alt="Lambang Ambalan">
+                            </div>
+                            <div class="foto-caption">
+                                <h4>Identitas Lambang Ambalan</h4>
+                                <span>Yos Sudarso – Fatmawati</span>
+                            </div>
+                        </div>
+                        <div class="foto-card">
+                            <div class="foto-thumb">
+                                <i class="fa-solid fa-campground"></i>
+                            </div>
+                            <div class="foto-caption">
+                                <h4>Penerimaan Tamu Ambalan (PTA)</h4>
+                                <span>Perkemahan & Pelantikan Penegak</span>
+                            </div>
+                        </div>
+                        <div class="foto-card">
+                            <div class="foto-thumb">
+                                <i class="fa-solid fa-compass"></i>
+                            </div>
+                            <div class="foto-caption">
+                                <h4>Latihan Pionering & Navigasi</h4>
+                                <span>Krida Bahari & Keterampilan Lapangan</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 7: PROFILE -->
+            <section id="view-profile" class="view-section">
+                <div class="panel">
+                    <div class="profile-box">
+                        <img src="https://gambar.yosfatma.my.id/logo.jpg" alt="Profil Ambalan" class="profile-avatar-lg">
+                        <div>
+                            <h2 class="panel-title" style="font-size: 1.2rem;">Ambalan Yos Sudarso – Fatmawati</h2>
+                            <p style="font-size: 0.86rem; color: var(--teks-sekunder);">
+                                Gerakan Pramuka Penegak • Satyaku Kudarmakan, Darmaku Kubaktikan
+                            </p>
+                            <span class="status-aktif" style="margin-top: 6px;">Akun Dewan Ambalan Aktif</span>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-col">
+                        <div>
+                            <h3 class="panel-title" style="margin-bottom: 8px;">Satuan Putra (Yos Sudarso)</h3>
+                            <p style="font-size: 0.85rem; color: var(--teks-sekunder);">
+                                Meneladani semangat perjuangan maritim Komodor Yos Sudarso dengan fokus pada kepemimpinan, navigasi, dan ketangguhan lapangan.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="panel-title" style="margin-bottom: 8px;">Satuan Putri (Fatmawati)</h3>
+                            <p style="font-size: 0.85rem; color: var(--teks-sekunder);">
+                                Meneladani keteguhan hati Ibu Fatmawati dengan fokus pada kreativitas, manajemen organisasi, dan pengabdian masyarakat.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
         </main>
     </div>
+
+    <!-- FOOTER NAVIGASI CEPAT (ALA GAMBAR) -->
+    <footer class="quick-footer-nav" aria-label="Navigasi Cepat Footer">
+        <button id="qf-absen" class="qf-item" onclick="gantiHalaman('absen', 'Absen & Agenda Latihan', document.getElementById('nav-absen'), this)">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Absen</span>
+        </button>
+
+        <button id="qf-dokumentasi" class="qf-item" onclick="gantiHalaman('dokumentasi', 'Dokumentasi Ambalan', document.getElementById('nav-dokumentasi'), this)">
+            <i class="fa-solid fa-folder-open"></i>
+            <span>Dokumentasi</span>
+        </button>
+
+        <button class="qf-center-btn" onclick="gantiHalaman('ringkasan', 'Ringkasan Dashboard', document.getElementById('nav-ringkasan'), null)" title="Ringkasan">
+            <i class="fa-solid fa-anchor"></i>
+            <span>MENU</span>
+        </button>
+
+        <button id="qf-profile" class="qf-item" onclick="gantiHalaman('profile', 'Profil Ambalan & Akun', document.getElementById('nav-profile'), this)">
+            <i class="fa-solid fa-id-card"></i>
+            <span>Profile</span>
+        </button>
+
+        <button id="qf-foto" class="qf-item" onclick="gantiHalaman('foto', 'Galeri Foto Kegiatan', document.getElementById('nav-foto'), this)">
+            <i class="fa-solid fa-images"></i>
+            <span>Foto</span>
+        </button>
+    </footer>
 
     <!-- MODAL TAMBAH ANGGOTA -->
     <div id="modal-tambah" class="modal-backdrop">
@@ -941,7 +1319,6 @@
     </div>
 
     <script>
-        // Data awal contoh anggota
         let dataAnggota = [
             { nama: "Raka Pratama", kelas: "XI IPA 1", satuan: "Yos Sudarso", tingkat: "Penegak Bantara" },
             { nama: "Nadia Kusuma", kelas: "XI IPS 1", satuan: "Fatmawati", tingkat: "Penegak Bantara" },
@@ -983,21 +1360,27 @@
         filterSatuan.addEventListener('change', renderTabel);
         renderTabel();
 
-        // Ganti halaman/tab di dashboard
-        function gantiHalaman(idView, judul, tombol) {
+        function gantiHalaman(idView, judul, tombolSidebar, tombolFooter) {
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.qf-item').forEach(btn => btn.classList.remove('active'));
 
             document.getElementById('view-' + idView).classList.add('active');
             document.getElementById('page-title').textContent = judul;
-            if (tombol) tombol.classList.add('active');
 
-            // Tutup sidebar di layar HP
+            if (tombolSidebar) tombolSidebar.classList.add('active');
+            if (tombolFooter) {
+                tombolFooter.classList.add('active');
+            } else {
+                const matchQf = document.getElementById('qf-' + idView);
+                if (matchQf) matchQf.classList.add('active');
+            }
+
             sidebar.classList.remove('open');
             overlay.classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Toggle sidebar mobile
         const sidebar = document.getElementById('sidebar');
         const toggleBtn = document.getElementById('toggle-sidebar');
         const overlay = document.getElementById('overlay-mobile');
@@ -1012,7 +1395,6 @@
             overlay.classList.remove('show');
         });
 
-        // Modal tambah anggota
         const modal = document.getElementById('modal-tambah');
         function bukaModal() { modal.classList.add('show'); }
         function tutupModal() { modal.classList.remove('show'); }
@@ -1028,7 +1410,23 @@
             renderTabel();
             e.target.reset();
             tutupModal();
+            tampilToast('Data anggota baru berhasil ditambahkan.');
         });
+
+        let toastTimer;
+        function tampilToast(pesan) {
+            const toast = document.getElementById('toast-notif');
+            toast.textContent = pesan;
+            toast.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        function simpanAbsen() {
+            tampilToast('Absensi pertemuan ke-14 berhasil disimpan.');
+        }
     </script>
 </body>
 </html>
