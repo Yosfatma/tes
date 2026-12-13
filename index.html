@@ -144,7 +144,7 @@
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 24px;
+            gap: 22px;
             font-weight: 600;
             font-size: 0.9rem;
         }
@@ -643,6 +643,70 @@
         }
 
         /* =========================================
+           6B. DOKUMENTASI KEGIATAN
+           ========================================= */
+        .card-dokumentasi {
+            background-color: var(--putih);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-warna);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-dokumentasi:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .doc-img-wrapper {
+            position: relative;
+            height: 210px;
+            background-color: var(--biru-gelap);
+            overflow: hidden;
+        }
+
+        .doc-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .card-dokumentasi:hover .doc-img-wrapper img {
+            transform: scale(1.05);
+        }
+
+        .doc-fallback {
+            display: none;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            color: var(--kuning-jangkar);
+            font-size: 2.5rem;
+        }
+
+        .doc-caption {
+            padding: 18px 20px;
+            flex-grow: 1;
+        }
+
+        .doc-caption h3 {
+            font-size: 1.05rem;
+            color: var(--biru-gelap);
+            margin-bottom: 6px;
+        }
+
+        .doc-caption p {
+            font-size: 0.86rem;
+            color: var(--teks-sekunder);
+        }
+
+        /* =========================================
            7. FORM PENDAFTARAN
            ========================================= */
         .section-daftar {
@@ -809,7 +873,7 @@
            ========================================= */
         @media (max-width: 1100px) {
             .nav-links {
-                gap: 16px;
+                gap: 14px;
                 font-size: 0.85rem;
             }
         }
@@ -876,8 +940,9 @@
                 <a href="#makna-logo">Filosofi Lambang</a>
                 <a href="#ambalan">Satuan Putra & Putri</a>
                 <a href="#kegiatan">Program Kerja</a>
+                <a href="#dokumentasi">Dokumentasi</a>
                 <div class="nav-actions">
-                    <a href="dashboard.html" class="btn-dashboard">
+                    <a href="https://yosfatma.my.id/dashboard" class="btn-dashboard">
                         <i class="fa-solid fa-gauge-high"></i>
                         <span>Dashboard</span>
                     </a>
@@ -897,7 +962,8 @@
             <a href="#makna-logo">Filosofi Lambang</a>
             <a href="#ambalan">Satuan Putra & Putri</a>
             <a href="#kegiatan">Program Kerja</a>
-            <a href="dashboard.html" class="btn-mobile-dashboard">
+            <a href="#dokumentasi">Dokumentasi</a>
+            <a href="https://yosfatma.my.id/dashboard" class="btn-mobile-dashboard">
                 <i class="fa-solid fa-gauge-high"></i> Buka Dashboard
             </a>
             <a href="#gabung" class="btn-mobile-daftar">Gabung Ambalan</a>
@@ -1099,6 +1165,63 @@
                             <i class="fa-regular fa-clock"></i>
                             <span>Triwulan</span>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DOKUMENTASI KEGIATAN -->
+    <section id="dokumentasi" class="section section-white">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">Galeri & Jejak Langkah</span>
+                <h2 class="section-title">Dokumentasi Kegiatan</h2>
+                <p class="section-desc">Potret kebersamaan, latihan, dan pengabdian anggota Ambalan Yos Sudarso – Fatmawati.</p>
+            </div>
+
+            <div class="grid-4">
+                <div class="card-dokumentasi">
+                    <div class="doc-img-wrapper">
+                        <img src="https://yosfatma.my.id/dokumentasi/1.jpg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="Dokumentasi Kegiatan 1">
+                        <div class="doc-fallback"><i class="fa-solid fa-image"></i></div>
+                    </div>
+                    <div class="doc-caption">
+                        <h3>Dokumentasi 01</h3>
+                        <p>Kegiatan pembinaan dan kebersamaan anggota ambalan.</p>
+                    </div>
+                </div>
+
+                <div class="card-dokumentasi">
+                    <div class="doc-img-wrapper">
+                        <img src="https://yosfatma.my.id/dokumentasi/2.jpg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="Dokumentasi Kegiatan 2">
+                        <div class="doc-fallback"><i class="fa-solid fa-image"></i></div>
+                    </div>
+                    <div class="doc-caption">
+                        <h3>Dokumentasi 02</h3>
+                        <p>Latihan keterampilan kepramukaan dan kekompakan regu.</p>
+                    </div>
+                </div>
+
+                <div class="card-dokumentasi">
+                    <div class="doc-img-wrapper">
+                        <img src="https://yosfatma.my.id/dokumentasi/3.jpg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="Dokumentasi Kegiatan 3">
+                        <div class="doc-fallback"><i class="fa-solid fa-image"></i></div>
+                    </div>
+                    <div class="doc-caption">
+                        <h3>Dokumentasi 03</h3>
+                        <p>Aksi lapangan, kedisiplinan, dan jiwa korsa Penegak.</p>
+                    </div>
+                </div>
+
+                <div class="card-dokumentasi">
+                    <div class="doc-img-wrapper">
+                        <img src="https://yosfatma.my.id/dokumentasi/4.jpg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="Dokumentasi Kegiatan 4">
+                        <div class="doc-fallback"><i class="fa-solid fa-image"></i></div>
+                    </div>
+                    <div class="doc-caption">
+                        <h3>Dokumentasi 04</h3>
+                        <p>Momen pengabdian dan semangat Satya Dharma Pramuka.</p>
                     </div>
                 </div>
             </div>
