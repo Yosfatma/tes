@@ -7,6 +7,7 @@
     <link rel="icon" type="image/jpeg" href="https://gambar.yosfatma.my.id/logo.jpg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         :root {
@@ -55,7 +56,7 @@
             color: inherit;
         }
 
-        button, select, input {
+        button, select, input, textarea {
             font-family: inherit;
         }
 
@@ -439,9 +440,14 @@
             min-height: 46px;
         }
 
-        .btn-absen:hover {
+        .btn-absen:hover:not(:disabled) {
             background-color: #FFE933;
             transform: translateY(-2px);
+        }
+
+        .btn-absen:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         .btn-absen.sudah-absen {
@@ -637,7 +643,18 @@
             background-color: var(--putih);
         }
 
-        .form-input:focus {
+        .form-textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            min-height: 84px;
+            background-color: var(--putih);
+            resize: vertical;
+        }
+
+        .form-input:focus, .form-textarea:focus {
             outline: none;
             border-color: var(--biru-utama);
         }
@@ -666,13 +683,26 @@
             min-height: 44px;
         }
 
-        .btn-simpan:hover {
+        .btn-simpan:hover:not(:disabled) {
             background-color: var(--biru-gelap);
+        }
+
+        .btn-simpan:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         /* =========================================
            DOKUMENTASI KEGIATAN
            ========================================= */
+        .doc-form-box {
+            background-color: #F8FAFC;
+            border: 1px solid var(--border-warna);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
         .doc-toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -725,13 +755,21 @@
         }
 
         .doc-thumb {
-            height: 140px;
+            height: 156px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--putih);
             font-size: 2.5rem;
             position: relative;
+            overflow: hidden;
+        }
+
+        .doc-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .doc-tag {
@@ -744,6 +782,7 @@
             border-radius: 6px;
             font-size: 0.72rem;
             font-weight: 700;
+            z-index: 2;
         }
 
         .doc-body {
@@ -774,6 +813,22 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+        }
+
+        .btn-hapus-doc {
+            background: #FEE2E2;
+            color: #991B1B;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-hapus-doc:hover {
+            background: var(--merah-sayap);
+            color: var(--putih);
         }
 
         /* BOTTOM NAV (KHUSUS HP) */
@@ -961,7 +1016,7 @@
                         </div>
                         <div class="stat-text">
                             <div class="stat-label">Total Kehadiran</div>
-                            <div id="total-hadir" class="stat-value">12 Kali</div>
+                            <div id="total-hadir" class="stat-value">0 Kali</div>
                         </div>
                     </div>
 
@@ -971,7 +1026,7 @@
                         </div>
                         <div class="stat-text">
                             <div class="stat-label">Tingkat SKU</div>
-                            <div class="stat-value">Penegak Laksana</div>
+                            <div id="stat-sku" class="stat-value">Penegak Laksana</div>
                         </div>
                     </div>
 
@@ -981,7 +1036,7 @@
                         </div>
                         <div class="stat-text">
                             <div class="stat-label">Arsip Dokumentasi</div>
-                            <div id="total-doc" class="stat-value">6 Kegiatan</div>
+                            <div id="total-doc" class="stat-value">0 Kegiatan</div>
                         </div>
                     </div>
                 </div>
@@ -1046,22 +1101,7 @@
                                 </thead>
                                 <tbody id="riwayat-absen-body">
                                     <tr>
-                                        <td>07 Desember 2026</td>
-                                        <td>15:12 WIB</td>
-                                        <td>Lapangan Utama Sekolah</td>
-                                        <td><span class="badge-hadir">Hadir</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td>30 November 2026</td>
-                                        <td>15:05 WIB</td>
-                                        <td>Sanggar Ambalan</td>
-                                        <td><span class="badge-hadir">Hadir</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td>23 November 2026</td>
-                                        <td>15:20 WIB</td>
-                                        <td>Keterangan Sekolah</td>
-                                        <td><span class="badge-izin">Izin</span></td>
+                                        <td colspan="4" style="color: var(--teks-sekunder); text-align: center;">Memuat riwayat absensi...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -1109,18 +1149,28 @@
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="input-wa">Nomor WhatsApp</label>
-                                    <input type="tel" id="input-wa" class="form-input" value="081234567890" required>
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="input-wa">Nomor WhatsApp</label>
+                                        <input type="tel" id="input-wa" class="form-input" value="081234567890" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-sku">Tingkat SKU</label>
+                                        <select id="input-sku" class="form-input">
+                                            <option value="Tamu Ambalan">Tamu Ambalan</option>
+                                            <option value="Penegak Bantara">Penegak Bantara</option>
+                                            <option value="Penegak Laksana" selected>Penegak Laksana</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                                 <div class="form-actions">
-                                    <button type="submit" class="btn-simpan">
+                                    <button type="submit" id="btn-simpan-profil" class="btn-simpan">
                                         <i class="fa-solid fa-floppy-disk"></i>
                                         <span>Simpan Perubahan Profil</span>
                                     </button>
                                     <span id="notif-profil" style="display: none; color: var(--hijau-sukses); font-weight: 700; font-size: 0.88rem;">
-                                        <i class="fa-solid fa-circle-check"></i> Profil tersimpan!
+                                        <i class="fa-solid fa-circle-check"></i> Profil tersimpan ke Supabase!
                                     </span>
                                 </div>
                             </form>
@@ -1136,7 +1186,7 @@
                         <div class="doc-toolbar">
                             <div>
                                 <h3 style="color: var(--biru-gelap);">Dokumentasi Kegiatan Ambalan</h3>
-                                <p style="color: var(--teks-sekunder); font-size: 0.86rem;">Kumpulan arsip foto dan laporan kegiatan Yos Sudarso – Fatmawati.</p>
+                                <p style="color: var(--teks-sekunder); font-size: 0.86rem;">Arsip kegiatan tersimpan di Supabase Database & foto di Bucket <code>dokumentasi</code>.</p>
                             </div>
                             <div class="filter-group" role="group" aria-label="Filter Dokumentasi">
                                 <button class="filter-btn active" data-filter="Semua">Semua</button>
@@ -1146,106 +1196,54 @@
                             </div>
                         </div>
 
+                        <div class="doc-form-box">
+                            <h4 style="color: var(--biru-gelap); margin-bottom: 12px;"><i class="fa-solid fa-cloud-arrow-up"></i> Tambah Dokumentasi Kegiatan</h4>
+                            <form id="form-dokumentasi">
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="doc-judul">Judul Kegiatan</label>
+                                        <input type="text" id="doc-judul" class="form-input" placeholder="Contoh: Latihan Gabungan Pionering" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="doc-kategori">Kategori</label>
+                                        <select id="doc-kategori" class="form-input">
+                                            <option value="PTA">PTA</option>
+                                            <option value="Latihan" selected>Latihan</option>
+                                            <option value="Bakti">Bakti</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="doc-tanggal">Tanggal Kegiatan</label>
+                                        <input type="text" id="doc-tanggal" class="form-input" placeholder="Contoh: 14 Des 2026" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="doc-foto">Foto Kegiatan (Bucket: dokumentasi)</label>
+                                        <input type="file" id="doc-foto" class="form-input" accept="image/*">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="doc-deskripsi">Ringkasan Kegiatan</label>
+                                    <textarea id="doc-deskripsi" class="form-textarea" placeholder="Tuliskan ringkasan singkat jalannya kegiatan..." required></textarea>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button type="submit" id="btn-simpan-doc" class="btn-simpan">
+                                        <i class="fa-solid fa-plus"></i>
+                                        <span>Simpan Dokumentasi</span>
+                                    </button>
+                                    <span id="notif-doc" style="display: none; font-weight: 700; font-size: 0.88rem;"></span>
+                                </div>
+                            </form>
+                        </div>
+
                         <div id="doc-grid" class="doc-grid">
-                            <div class="doc-card" data-kategori="PTA">
-                                <div class="doc-thumb" style="background-color: var(--biru-gelap);">
-                                    <span class="doc-tag">PTA</span>
-                                    <i class="fa-solid fa-campground"></i>
-                                </div>
+                            <div class="doc-card">
                                 <div class="doc-body">
-                                    <div>
-                                        <h4>Penerimaan Tamu Ambalan 2026</h4>
-                                        <p>Pelantikan calon penegak baru serta api unggun dan renungan adat ambalan.</p>
-                                    </div>
-                                    <div class="doc-meta">
-                                        <span><i class="fa-regular fa-calendar"></i> 18 Okt 2026</span>
-                                        <span>24 Foto</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="doc-card" data-kategori="Latihan">
-                                <div class="doc-thumb" style="background-color: var(--biru-utama);">
-                                    <span class="doc-tag">Latihan Rutin</span>
-                                    <i class="fa-solid fa-compass"></i>
-                                </div>
-                                <div class="doc-body">
-                                    <div>
-                                        <h4>Praktik Pionering & Kompas</h4>
-                                        <p>Latihan pembuatan menara pandang mini serta pembacaan peta pita dan azimuth.</p>
-                                    </div>
-                                    <div class="doc-meta">
-                                        <span><i class="fa-regular fa-calendar"></i> 07 Des 2026</span>
-                                        <span>15 Foto</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="doc-card" data-kategori="Bakti">
-                                <div class="doc-thumb" style="background-color: var(--merah-sayap);">
-                                    <span class="doc-tag">Bakti Sosial</span>
-                                    <i class="fa-solid fa-hands-holding-circle"></i>
-                                </div>
-                                <div class="doc-body">
-                                    <div>
-                                        <h4>Aksi Bersih Pesisir & Tanam Bakau</h4>
-                                        <p>Pengabdian masyarakat menjaga kebersihan garis pantai dan penanaman bibit mangrove.</p>
-                                    </div>
-                                    <div class="doc-meta">
-                                        <span><i class="fa-regular fa-calendar"></i> 22 Nov 2026</span>
-                                        <span>31 Foto</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="doc-card" data-kategori="Latihan">
-                                <div class="doc-thumb" style="background-color: #0F766E;">
-                                    <span class="doc-tag">Latihan Rutin</span>
-                                    <i class="fa-solid fa-kit-medical"></i>
-                                </div>
-                                <div class="doc-body">
-                                    <div>
-                                        <h4>Simulasi Pertolongan Pertama (PPGD)</h4>
-                                        <p>Pelatihan pembalutan, pembidaian, dan evakuasi darurat bersama sangga kerja.</p>
-                                    </div>
-                                    <div class="doc-meta">
-                                        <span><i class="fa-regular fa-calendar"></i> 14 Nov 2026</span>
-                                        <span>19 Foto</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="doc-card" data-kategori="Bakti">
-                                <div class="doc-thumb" style="background-color: #B45309;">
-                                    <span class="doc-tag">Bakti Sosial</span>
-                                    <i class="fa-solid fa-box-open"></i>
-                                </div>
-                                <div class="doc-body">
-                                    <div>
-                                        <h4>Galang Donasi & Peduli Sesama</h4>
-                                        <p>Penyaluran paket kebutuhan pokok kepada warga sekitar yang membutuhkan.</p>
-                                    </div>
-                                    <div class="doc-meta">
-                                        <span><i class="fa-regular fa-calendar"></i> 02 Nov 2026</span>
-                                        <span>12 Foto</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="doc-card" data-kategori="PTA">
-                                <div class="doc-thumb" style="background-color: var(--hitam-kemudi);">
-                                    <span class="doc-tag">PTA</span>
-                                    <i class="fa-solid fa-shield-halved"></i>
-                                </div>
-                                <div class="doc-body">
-                                    <div>
-                                        <h4>Pengenalan Adat & Sejarah Tokoh</h4>
-                                        <p>Materi keteladanan Komodor Yos Sudarso dan Ibu Fatmawati bagi tamu ambalan.</p>
-                                    </div>
-                                    <div class="doc-meta">
-                                        <span><i class="fa-regular fa-calendar"></i> 17 Okt 2026</span>
-                                        <span>18 Foto</span>
-                                    </div>
+                                    <p style="color: var(--teks-sekunder); text-align: center; margin: 0;">Memuat dokumentasi...</p>
                                 </div>
                             </div>
                         </div>
@@ -1278,7 +1276,19 @@
     </nav>
 
     <script>
-        // Navigasi Tab (Sinkron Sidebar & Bottom Nav)
+        // =========================================
+        // INISIALISASI SUPABASE
+        // =========================================
+        const SUPABASE_URL = 'https://iieohdkiwkblkrlliize.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eop_USrxaSxJ_aWUsXoNyw_tJHTn7xF';
+        const BUCKET_DOKUMENTASI = 'dokumentasi';
+        const ANGGOTA_ID = 'anggota_utama';
+
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        // =========================================
+        // NAVIGASI TAB & SIDEBAR
+        // =========================================
         const navItems = document.querySelectorAll('.nav-item');
         const bottomNavBtns = document.querySelectorAll('.bottom-nav-btn');
         const tabPanels = document.querySelectorAll('.tab-panel');
@@ -1321,7 +1331,9 @@
             overlay.classList.remove('active');
         });
 
-        // Jam Digital & Tanggal Otomatis
+        // =========================================
+        // JAM DIGITAL & TANGGAL OTOMATIS
+        // =========================================
         const tglEl = document.getElementById('tanggal-hari-ini');
         if (tglEl) {
             const hariIni = new Date().toLocaleDateString('id-ID', {
@@ -1343,7 +1355,116 @@
         updateClock();
         setInterval(updateClock, 1000);
 
-        // Logika Tombol Absen dengan Syarat Latar Tempat Latihan
+        // =========================================
+        // HELPER
+        // =========================================
+        function getInitials(name) {
+            return name.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AG';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text ?? '';
+            return div.innerHTML;
+        }
+
+        // =========================================
+        // PROFIL ANGGOTA (SUPABASE: profil_anggota)
+        // =========================================
+        const formProfil = document.getElementById('form-profil');
+        const btnSimpanProfil = document.getElementById('btn-simpan-profil');
+        const notifProfil = document.getElementById('notif-profil');
+        const statSkuEl = document.getElementById('stat-sku');
+
+        function terapkanTampilanProfil(data) {
+            const nama = data.nama || 'Raka Pratama';
+            const nta = data.nta || '04.12.2026.018';
+            const kelas = data.kelas || 'XI IPA 1';
+            const ambalan = data.ambalan || 'Ambalan Yos Sudarso (Putra)';
+            const wa = data.wa || '081234567890';
+            const sku = data.tingkat_sku || 'Penegak Laksana';
+            const inisial = getInitials(nama);
+
+            document.getElementById('input-nama').value = nama;
+            document.getElementById('input-nta').value = nta;
+            document.getElementById('input-kelas').value = kelas;
+            document.getElementById('input-ambalan').value = ambalan;
+            document.getElementById('input-wa').value = wa;
+            document.getElementById('input-sku').value = sku;
+
+            document.getElementById('profil-nama-tampil').textContent = nama;
+            document.getElementById('profil-kelas-tampil').textContent = `${kelas} • NTA: ${nta}`;
+            document.getElementById('profil-ambalan-badge').textContent = ambalan;
+            document.getElementById('mini-name').textContent = nama;
+            document.getElementById('mini-initials').textContent = inisial;
+            document.getElementById('profil-avatar').textContent = inisial;
+            statSkuEl.textContent = sku;
+        }
+
+        async function muatProfil() {
+            const { data, error } = await db
+                .from('profil_anggota')
+                .select('*')
+                .eq('id', ANGGOTA_ID)
+                .maybeSingle();
+
+            if (error) {
+                console.error('Gagal memuat profil:', error.message);
+                return;
+            }
+
+            if (data) {
+                terapkanTampilanProfil(data);
+            } else {
+                const profilAwal = {
+                    id: ANGGOTA_ID,
+                    nama: 'Raka Pratama',
+                    nta: '04.12.2026.018',
+                    kelas: 'XI IPA 1',
+                    ambalan: 'Ambalan Yos Sudarso (Putra)',
+                    wa: '081234567890',
+                    tingkat_sku: 'Penegak Laksana'
+                };
+                await db.from('profil_anggota').upsert(profilAwal);
+                terapkanTampilanProfil(profilAwal);
+            }
+        }
+
+        formProfil.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            btnSimpanProfil.disabled = true;
+
+            const payload = {
+                id: ANGGOTA_ID,
+                nama: document.getElementById('input-nama').value.trim(),
+                nta: document.getElementById('input-nta').value.trim(),
+                kelas: document.getElementById('input-kelas').value.trim(),
+                ambalan: document.getElementById('input-ambalan').value,
+                wa: document.getElementById('input-wa').value.trim(),
+                tingkat_sku: document.getElementById('input-sku').value,
+                updated_at: new Date().toISOString()
+            };
+
+            const { error } = await db.from('profil_anggota').upsert(payload);
+            btnSimpanProfil.disabled = false;
+
+            if (error) {
+                alert('Gagal menyimpan profil ke Supabase: ' + error.message);
+                return;
+            }
+
+            terapkanTampilanProfil(payload);
+            notifProfil.style.display = 'inline-flex';
+            notifProfil.style.alignItems = 'center';
+            notifProfil.style.gap = '6px';
+            setTimeout(() => {
+                notifProfil.style.display = 'none';
+            }, 3000);
+        });
+
+        // =========================================
+        // ABSENSI (SUPABASE: absensi)
+        // =========================================
         const inputLokasiLatihan = document.getElementById('input-lokasi-latihan');
         const centangLatarLatihan = document.getElementById('centang-latar-latihan');
         const btnAbsen = document.getElementById('btn-absen-sekarang');
@@ -1351,14 +1472,60 @@
         const feedbackAbsen = document.getElementById('absen-feedback');
         const riwayatBody = document.getElementById('riwayat-absen-body');
         const totalHadirEl = document.getElementById('total-hadir');
-        let jumlahHadir = 12;
 
         function tampilkanPesanAbsen(tipe, html) {
             feedbackAbsen.className = `absen-feedback ${tipe}`;
             feedbackAbsen.innerHTML = html;
         }
 
-        btnAbsen.addEventListener('click', () => {
+        function renderRiwayatAbsen(rows) {
+            if (!rows || rows.length === 0) {
+                riwayatBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="color: var(--teks-sekunder); text-align: center;">Belum ada riwayat absensi tersimpan.</td>
+                    </tr>
+                `;
+                totalHadirEl.textContent = '0 Kali';
+                return;
+            }
+
+            const jumlahHadir = rows.filter(r => r.status === 'Hadir').length;
+            totalHadirEl.textContent = `${jumlahHadir} Kali`;
+
+            riwayatBody.innerHTML = rows.map(row => {
+                const badgeClass = row.status === 'Hadir' ? 'badge-hadir' : 'badge-izin';
+                return `
+                    <tr>
+                        <td>${escapeHtml(row.tanggal)}</td>
+                        <td>${escapeHtml(row.waktu)}</td>
+                        <td>${escapeHtml(row.tempat_latihan)}</td>
+                        <td><span class="${badgeClass}">${escapeHtml(row.status)}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function muatAbsensi() {
+            const { data, error } = await db
+                .from('absensi')
+                .select('*')
+                .eq('anggota_id', ANGGOTA_ID)
+                .order('created_at', { ascending: false })
+                .limit(20);
+
+            if (error) {
+                riwayatBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="color: #991B1B; text-align: center;">Gagal memuat absensi: ${escapeHtml(error.message)}</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            renderRiwayatAbsen(data || []);
+        }
+
+        btnAbsen.addEventListener('click', async () => {
             const status = selectStatus.value;
             const lokasiLatihan = inputLokasiLatihan.value.trim();
 
@@ -1374,6 +1541,8 @@
                 }
             }
 
+            btnAbsen.disabled = true;
+
             const now = new Date();
             const tanggalStr = now.toLocaleDateString('id-ID', {
                 day: '2-digit',
@@ -1384,77 +1553,236 @@
                 hour: '2-digit',
                 minute: '2-digit'
             }) + ' WIB';
-
-            const badgeClass = status === 'Hadir' ? 'badge-hadir' : 'badge-izin';
             const ketLokasi = lokasiLatihan || (status === 'Izin' ? 'Izin Tidak di Tempat Latihan' : 'Tempat Latihan');
 
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>${tanggalStr}</td>
-                <td>${waktuStr}</td>
-                <td>${ketLokasi}</td>
-                <td><span class="${badgeClass}">${status}</span></td>
-            `;
-            riwayatBody.prepend(row);
+            const { error } = await db.from('absensi').insert({
+                anggota_id: ANGGOTA_ID,
+                tanggal: tanggalStr,
+                waktu: waktuStr,
+                tempat_latihan: ketLokasi,
+                status
+            });
 
-            if (status === 'Hadir') {
-                jumlahHadir += 1;
-                totalHadirEl.textContent = `${jumlahHadir} Kali`;
+            btnAbsen.disabled = false;
+
+            if (error) {
+                tampilkanPesanAbsen('peringatan', `<i class="fa-solid fa-circle-xmark"></i> Gagal menyimpan absensi ke Supabase: ${escapeHtml(error.message)}`);
+                return;
             }
 
             btnAbsen.classList.add('sudah-absen');
-            btnAbsen.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Tercatat (${status})</span>`;
+            btnAbsen.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Tercatat (${escapeHtml(status)})</span>`;
+            tampilkanPesanAbsen('sukses', `<i class="fa-solid fa-circle-check"></i> Absensi <strong>${escapeHtml(status)}</strong> (${escapeHtml(ketLokasi)}) berhasil disimpan ke Supabase pada pukul <strong>${escapeHtml(waktuStr)}</strong>.`);
 
-            tampilkanPesanAbsen('sukses', `<i class="fa-solid fa-circle-check"></i> Absensi <strong>${status}</strong> (${ketLokasi}) berhasil dicatat pada pukul <strong>${waktuStr}</strong>.`);
+            await muatAbsensi();
         });
 
-        // Logika Profil Anggota
-        const formProfil = document.getElementById('form-profil');
-        const notifProfil = document.getElementById('notif-profil');
+        // =========================================
+        // DOKUMENTASI (SUPABASE DB + STORAGE BUCKET)
+        // =========================================
+        const formDokumentasi = document.getElementById('form-dokumentasi');
+        const btnSimpanDoc = document.getElementById('btn-simpan-doc');
+        const notifDoc = document.getElementById('notif-doc');
+        const docGrid = document.getElementById('doc-grid');
+        const totalDocEl = document.getElementById('total-doc');
+        const filterBtns = document.querySelectorAll('.filter-btn');
 
-        function getInitials(name) {
-            return name.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AG';
+        let daftarDokumentasi = [];
+        let kategoriAktif = 'Semua';
+
+        const warnaKategori = {
+            PTA: 'var(--biru-gelap)',
+            Latihan: 'var(--biru-utama)',
+            Bakti: 'var(--merah-sayap)'
+        };
+
+        const ikonKategori = {
+            PTA: 'fa-campground',
+            Latihan: 'fa-compass',
+            Bakti: 'fa-hands-holding-circle'
+        };
+
+        const labelKategori = {
+            PTA: 'PTA',
+            Latihan: 'Latihan Rutin',
+            Bakti: 'Bakti Sosial'
+        };
+
+        function renderDokumentasi() {
+            totalDocEl.textContent = `${daftarDokumentasi.length} Kegiatan`;
+
+            const filtered = kategoriAktif === 'Semua'
+                ? daftarDokumentasi
+                : daftarDokumentasi.filter(item => item.kategori === kategoriAktif);
+
+            if (filtered.length === 0) {
+                docGrid.innerHTML = `
+                    <div class="doc-card" style="grid-column: 1 / -1;">
+                        <div class="doc-body">
+                            <p style="color: var(--teks-sekunder); text-align: center; margin: 0;">Belum ada dokumentasi untuk kategori ini.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            docGrid.innerHTML = filtered.map(item => {
+                const bg = warnaKategori[item.kategori] || 'var(--biru-utama)';
+                const icon = ikonKategori[item.kategori] || 'fa-photo-film';
+                const tagText = labelKategori[item.kategori] || item.kategori;
+                const thumbContent = item.foto_url
+                    ? `<img src="${escapeHtml(item.foto_url)}" alt="${escapeHtml(item.judul)}">`
+                    : `<i class="fa-solid ${icon}"></i>`;
+
+                return `
+                    <div class="doc-card" data-kategori="${escapeHtml(item.kategori)}">
+                        <div class="doc-thumb" style="background-color: ${bg};">
+                            <span class="doc-tag">${escapeHtml(tagText)}</span>
+                            ${thumbContent}
+                        </div>
+                        <div class="doc-body">
+                            <div>
+                                <h4>${escapeHtml(item.judul)}</h4>
+                                <p>${escapeHtml(item.deskripsi)}</p>
+                            </div>
+                            <div class="doc-meta">
+                                <span><i class="fa-regular fa-calendar"></i> ${escapeHtml(item.tanggal_kegiatan)}</span>
+                                <button type="button" class="btn-hapus-doc" onclick="hapusDokumentasi('${escapeHtml(item.id)}')">
+                                    <i class="fa-solid fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        formProfil.addEventListener('submit', (e) => {
+        async function muatDokumentasi() {
+            const { data, error } = await db
+                .from('dokumentasi')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                docGrid.innerHTML = `
+                    <div class="doc-card" style="grid-column: 1 / -1;">
+                        <div class="doc-body">
+                            <p style="color: #991B1B; text-align: center; margin: 0;">Gagal memuat dokumentasi: ${escapeHtml(error.message)}</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            daftarDokumentasi = data || [];
+            renderDokumentasi();
+        }
+
+        async function unggahFotoDokumentasi(file) {
+            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+            const filePath = `kegiatan/${uniqueName}`;
+
+            const { error: uploadError } = await db.storage
+                .from(BUCKET_DOKUMENTASI)
+                .upload(filePath, file, {
+                    cacheControl: '3600',
+                    upsert: false
+                });
+
+            if (uploadError) {
+                throw new Error('Upload foto ke bucket gagal: ' + uploadError.message);
+            }
+
+            const { data: publicUrlData } = db.storage
+                .from(BUCKET_DOKUMENTASI)
+                .getPublicUrl(filePath);
+
+            return publicUrlData?.publicUrl || null;
+        }
+
+        formDokumentasi.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const nama = document.getElementById('input-nama').value;
-            const nta = document.getElementById('input-nta').value;
-            const kelas = document.getElementById('input-kelas').value;
-            const ambalan = document.getElementById('input-ambalan').value;
-            const inisial = getInitials(nama);
+            btnSimpanDoc.disabled = true;
+            notifDoc.style.display = 'none';
 
-            document.getElementById('profil-nama-tampil').textContent = nama;
-            document.getElementById('profil-kelas-tampil').textContent = `${kelas} • NTA: ${nta}`;
-            document.getElementById('profil-ambalan-badge').textContent = ambalan;
-            document.getElementById('mini-name').textContent = nama;
-            document.getElementById('mini-initials').textContent = inisial;
-            document.getElementById('profil-avatar').textContent = inisial;
+            try {
+                const judul = document.getElementById('doc-judul').value.trim();
+                const kategori = document.getElementById('doc-kategori').value;
+                const tanggalKegiatan = document.getElementById('doc-tanggal').value.trim();
+                const deskripsi = document.getElementById('doc-deskripsi').value.trim();
+                const fileInput = document.getElementById('doc-foto');
+                const file = fileInput.files && fileInput.files[0];
 
-            notifProfil.style.display = 'inline-flex';
-            notifProfil.style.alignItems = 'center';
-            notifProfil.style.gap = '6px';
-            setTimeout(() => {
-                notifProfil.style.display = 'none';
-            }, 3000);
+                let fotoUrl = null;
+                if (file) {
+                    fotoUrl = await unggahFotoDokumentasi(file);
+                }
+
+                const { error } = await db.from('dokumentasi').insert({
+                    judul,
+                    kategori,
+                    tanggal_kegiatan: tanggalKegiatan,
+                    deskripsi,
+                    foto_url: fotoUrl
+                });
+
+                if (error) {
+                    throw new Error('Gagal menyimpan data dokumentasi: ' + error.message);
+                }
+
+                formDokumentasi.reset();
+                notifDoc.style.display = 'inline-flex';
+                notifDoc.style.color = 'var(--hijau-sukses)';
+                notifDoc.innerHTML = '<i class="fa-solid fa-circle-check"></i> Dokumentasi tersimpan ke Supabase!';
+
+                await muatDokumentasi();
+            } catch (err) {
+                notifDoc.style.display = 'inline-flex';
+                notifDoc.style.color = '#991B1B';
+                notifDoc.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${escapeHtml(err.message)}`;
+            } finally {
+                btnSimpanDoc.disabled = false;
+            }
         });
 
-        // Filter Dokumentasi
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        const docCards = document.querySelectorAll('.doc-card');
+        window.hapusDokumentasi = async function(id) {
+            if (!confirm('Hapus dokumentasi ini dari Supabase?')) return;
+
+            const item = daftarDokumentasi.find(d => String(d.id) === String(id));
+            if (item && item.foto_url) {
+                const marker = `/object/public/${BUCKET_DOKUMENTASI}/`;
+                const idx = item.foto_url.indexOf(marker);
+                if (idx !== -1) {
+                    const storagePath = decodeURIComponent(item.foto_url.slice(idx + marker.length));
+                    await db.storage.from(BUCKET_DOKUMENTASI).remove([storagePath]);
+                }
+            }
+
+            const { error } = await db.from('dokumentasi').delete().eq('id', id);
+            if (error) {
+                alert('Gagal menghapus dokumentasi: ' + error.message);
+                return;
+            }
+
+            await muatDokumentasi();
+        };
 
         filterBtns.forEach(btnFilter => {
             btnFilter.addEventListener('click', () => {
                 filterBtns.forEach(b => b.classList.remove('active'));
                 btnFilter.classList.add('active');
-
-                const kategori = btnFilter.getAttribute('data-filter');
-                docCards.forEach(card => {
-                    const cardKat = card.getAttribute('data-kategori');
-                    card.style.display = (kategori === 'Semua' || cardKat === kategori) ? 'flex' : 'none';
-                });
+                kategoriAktif = btnFilter.getAttribute('data-filter');
+                renderDokumentasi();
             });
         });
+
+        // =========================================
+        // MUAT DATA AWAL
+        // =========================================
+        muatProfil();
+        muatAbsensi();
+        muatDokumentasi();
     </script>
 </body>
 </html>
