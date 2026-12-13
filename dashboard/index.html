@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Anggota | Ambalan Yos Sudarso - Fatmawati</title>
+    <title>Dashboard Ambalan | Yos Sudarso - Fatmawati</title>
     <link rel="icon" type="image/jpeg" href="https://gambar.yosfatma.my.id/logo.jpg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
     <style>
         :root {
@@ -22,20 +24,13 @@
             --teks-sekunder: #475569;
             --border-warna: #E2E8F0;
             --hijau-sukses: #16A34A;
-            --sidebar-width: 260px;
+            --sidebar-width: 265px;
             --topbar-height: 70px;
             --bottomnav-height: 64px;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            -webkit-text-size-adjust: 100%;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -47,29 +42,85 @@
             overflow-x: hidden;
         }
 
-        h1, h2, h3, h4, .font-heading {
-            font-family: 'Montserrat', sans-serif;
+        h1, h2, h3, h4, .font-heading { font-family: 'Montserrat', sans-serif; }
+        a { text-decoration: none; color: inherit; }
+        button, select, input, textarea { font-family: inherit; }
+
+        /* =========================================
+           LAYAR LOGIN WAJIB
+           ========================================= */
+        .login-screen {
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--biru-gelap) 0%, var(--biru-utama) 60%, #093B78 100%);
         }
 
-        a {
-            text-decoration: none;
-            color: inherit;
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--putih);
+            border-radius: 20px;
+            padding: clamp(22px, 4vw, 32px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            border-top: 5px solid var(--kuning-jangkar);
         }
 
-        button, select, input, textarea {
-            font-family: inherit;
+        .login-header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .login-logo {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            padding: 4px;
+            background: var(--putih);
+            border: 3px solid var(--kuning-jangkar);
+            overflow: hidden;
+        }
+
+        .login-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .login-header h1 {
+            font-size: 1.25rem;
+            color: var(--biru-gelap);
+            margin-bottom: 4px;
+        }
+
+        .login-header p {
+            font-size: 0.85rem;
+            color: var(--teks-sekunder);
+        }
+
+        .login-error {
+            display: none;
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FCA5A5;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 14px;
         }
 
         /* =========================================
-           LAYOUT UTAMA (SIDEBAR + KONTEN)
+           LAYOUT DASHBOARD (TERKUNCI SEBELUM LOGIN)
            ========================================= */
-        .dashboard-layout {
-            display: flex;
-            flex: 1;
-            min-width: 0;
-        }
+        .dashboard-layout { display: none; flex: 1; min-width: 0; }
+        body.is-authenticated .login-screen { display: none; }
+        body.is-authenticated .dashboard-layout { display: flex; }
 
-        /* SIDEBAR */
         .sidebar {
             width: var(--sidebar-width);
             background-color: var(--biru-gelap);
@@ -79,9 +130,7 @@
             justify-content: space-between;
             padding: 22px 16px;
             position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
+            top: 0; left: 0; bottom: 0;
             z-index: 950;
             border-right: 4px solid var(--kuning-jangkar);
             transition: transform 0.28s ease;
@@ -89,866 +138,416 @@
         }
 
         .sidebar-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+            display: flex; align-items: center; gap: 12px;
             padding-bottom: 18px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .sidebar-logo {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background-color: var(--putih);
-            padding: 3px;
+            width: 44px; height: 44px; border-radius: 50%;
+            background-color: var(--putih); padding: 3px;
             border: 2px solid var(--kuning-jangkar);
-            overflow: hidden;
-            flex-shrink: 0;
+            overflow: hidden; flex-shrink: 0;
         }
 
-        .sidebar-logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 50%;
-        }
+        .sidebar-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+        .sidebar-brand-title { font-weight: 800; font-size: 0.92rem; line-height: 1.2; }
+        .sidebar-brand-sub { font-size: 0.72rem; color: var(--kuning-jangkar); font-weight: 600; }
 
-        .sidebar-brand-title {
-            font-weight: 800;
-            font-size: 0.92rem;
-            line-height: 1.2;
-        }
-
-        .sidebar-brand-sub {
-            font-size: 0.72rem;
-            color: var(--kuning-jangkar);
-            font-weight: 600;
-        }
-
-        .nav-menu {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .nav-menu { display: flex; flex-direction: column; gap: 7px; }
 
         .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #CBD5E1;
-            cursor: pointer;
-            border: none;
-            background: transparent;
-            width: 100%;
-            text-align: left;
-            transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px; border-radius: 12px;
+            font-weight: 600; font-size: 0.88rem; color: #CBD5E1;
+            cursor: pointer; border: none; background: transparent;
+            width: 100%; text-align: left; transition: all 0.2s ease;
             min-height: 44px;
         }
 
-        .nav-item:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: var(--putih);
-        }
-
-        .nav-item.active {
-            background-color: var(--kuning-jangkar);
-            color: var(--hitam-kemudi);
-            font-weight: 700;
-        }
+        .nav-item:hover { background-color: rgba(255, 255, 255, 0.08); color: var(--putih); }
+        .nav-item.active { background-color: var(--kuning-jangkar); color: var(--hitam-kemudi); font-weight: 700; }
+        .nav-item.hidden-role { display: none; }
 
         .sidebar-footer {
             border-top: 1px solid rgba(255, 255, 255, 0.12);
-            padding-top: 16px;
-            margin-top: 16px;
+            padding-top: 16px; margin-top: 16px;
+            display: flex; flex-direction: column; gap: 8px;
         }
 
-        .btn-beranda {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 10px;
-            background-color: rgba(255, 255, 255, 0.12);
-            color: var(--putih);
-            font-weight: 600;
-            font-size: 0.86rem;
-            transition: background-color 0.2s;
-            min-height: 44px;
+        .btn-beranda, .btn-logout {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 11px 14px; border-radius: 10px;
+            color: var(--putih); font-weight: 600; font-size: 0.86rem;
+            transition: background-color 0.2s; min-height: 42px; cursor: pointer; border: none;
         }
 
-        .btn-beranda:hover {
-            background-color: var(--merah-sayap);
-        }
+        .btn-beranda { background-color: rgba(255, 255, 255, 0.12); }
+        .btn-beranda:hover { background-color: var(--biru-utama); }
+        .btn-logout { background-color: rgba(227, 30, 36, 0.85); }
+        .btn-logout:hover { background-color: var(--merah-sayap); }
 
-        /* AREA KONTEN */
-        .main-wrapper {
-            margin-left: var(--sidebar-width);
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-        }
+        .main-wrapper { margin-left: var(--sidebar-width); flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
-        /* TOPBAR */
         .topbar {
-            background-color: var(--putih);
-            min-height: var(--topbar-height);
+            background-color: var(--putih); min-height: var(--topbar-height);
             padding: 10px clamp(14px, 3vw, 28px);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            border-bottom: 1px solid var(--border-warna);
-            position: sticky;
-            top: 0;
-            z-index: 800;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; border-bottom: 1px solid var(--border-warna);
+            position: sticky; top: 0; z-index: 800;
         }
 
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
+        .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
         .mobile-toggle {
-            display: none;
-            background: #F1F5F9;
-            border: 1px solid var(--border-warna);
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            font-size: 1.15rem;
-            color: var(--biru-gelap);
-            cursor: pointer;
-            flex-shrink: 0;
-            align-items: center;
-            justify-content: center;
+            display: none; background: #F1F5F9; border: 1px solid var(--border-warna);
+            width: 40px; height: 40px; border-radius: 10px; font-size: 1.15rem;
+            color: var(--biru-gelap); cursor: pointer; flex-shrink: 0;
+            align-items: center; justify-content: center;
         }
 
         .page-title {
-            font-size: clamp(1rem, 2.2vw, 1.25rem);
-            font-weight: 800;
-            color: var(--biru-gelap);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: clamp(1rem, 2.2vw, 1.25rem); font-weight: 800;
+            color: var(--biru-gelap); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
 
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-shrink: 0;
+        .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+        .badge-jabatan-top {
+            background-color: var(--kuning-jangkar); color: var(--hitam-kemudi);
+            padding: 6px 12px; border-radius: 50px; font-size: 0.78rem;
+            font-weight: 800; white-space: nowrap;
         }
 
         .jam-digital {
-            background-color: #EFF6FF;
-            color: var(--biru-utama);
-            padding: 7px 13px;
-            border-radius: 50px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
+            background-color: #EFF6FF; color: var(--biru-utama);
+            padding: 7px 13px; border-radius: 50px; font-size: 0.82rem;
+            font-weight: 700; display: inline-flex; align-items: center; gap: 7px;
             white-space: nowrap;
         }
 
-        .mini-profile {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
+        .mini-profile { display: flex; align-items: center; gap: 9px; }
 
         .mini-avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background-color: var(--biru-utama);
-            color: var(--kuning-jangkar);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 0.85rem;
-            flex-shrink: 0;
+            width: 38px; height: 38px; border-radius: 50%;
+            background-color: var(--biru-utama); color: var(--kuning-jangkar);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
         }
 
         .mini-name {
-            font-weight: 700;
-            font-size: 0.88rem;
-            max-width: 150px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-weight: 700; font-size: 0.88rem; max-width: 140px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
 
-        /* KONTEN UTAMA */
-        .content-area {
-            padding: clamp(14px, 3vw, 28px);
-            max-width: 1200px;
-            width: 100%;
-            margin: 0 auto;
-        }
+        .content-area { padding: clamp(14px, 3vw, 28px); max-width: 1220px; width: 100%; margin: 0 auto; }
 
-        .tab-panel {
-            display: none;
-            animation: fadeIn 0.25s ease;
-        }
-
-        .tab-panel.active {
-            display: block;
-        }
+        .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+        .tab-panel.active { display: block; }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* RINGKASAN ATAS */
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: clamp(12px, 2vw, 20px);
-            margin-bottom: clamp(16px, 2.5vw, 24px);
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: clamp(12px, 2vw, 20px); margin-bottom: clamp(16px, 2.5vw, 24px);
         }
 
         .stat-card {
-            background-color: var(--putih);
-            border-radius: 16px;
-            padding: clamp(14px, 2vw, 20px);
-            border: 1px solid var(--border-warna);
+            background-color: var(--putih); border-radius: 16px;
+            padding: clamp(14px, 2vw, 20px); border: 1px solid var(--border-warna);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            min-width: 0;
+            display: flex; align-items: center; gap: 14px; min-width: 0;
         }
 
         .stat-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            flex-shrink: 0;
+            width: 46px; height: 46px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
         }
 
-        .stat-text {
-            min-width: 0;
-        }
+        .stat-text { min-width: 0; }
+        .stat-label { font-size: 0.78rem; color: var(--teks-sekunder); font-weight: 600; }
+        .stat-value { font-size: clamp(1.05rem, 1.8vw, 1.3rem); font-weight: 800; color: var(--biru-gelap); overflow-wrap: anywhere; }
 
-        .stat-label {
-            font-size: 0.78rem;
-            color: var(--teks-sekunder);
-            font-weight: 600;
-        }
-
-        .stat-value {
-            font-size: clamp(1.05rem, 1.8vw, 1.3rem);
-            font-weight: 800;
-            color: var(--biru-gelap);
-            overflow-wrap: anywhere;
-        }
-
-        /* KARTU KONTEN */
         .card-box {
-            background-color: var(--putih);
-            border-radius: 18px;
-            padding: clamp(16px, 3vw, 28px);
-            border: 1px solid var(--border-warna);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
-            margin-bottom: 20px;
+            background-color: var(--putih); border-radius: 18px;
+            padding: clamp(16px, 3vw, 28px); border: 1px solid var(--border-warna);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04); margin-bottom: 20px;
         }
 
-        /* BANNER ABSENSI */
         .absen-hero {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-            background: linear-gradient(135deg, var(--biru-gelap) 0%, var(--biru-utama) 100%);
-            color: var(--putih);
-            padding: clamp(18px, 3vw, 28px);
-            border-radius: 18px;
-            margin-bottom: 20px;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 18px; background: linear-gradient(135deg, var(--biru-gelap) 0%, var(--biru-utama) 100%);
+            color: var(--putih); padding: clamp(18px, 3vw, 28px); border-radius: 18px; margin-bottom: 20px;
         }
 
-        .absen-hero-info {
-            flex: 1 1 260px;
-            min-width: 0;
-        }
-
-        .absen-hero h2 {
-            font-size: clamp(1.2rem, 2.4vw, 1.5rem);
-            margin-bottom: 6px;
-        }
-
-        .absen-hero p {
-            color: #E2E8F0;
-            font-size: 0.9rem;
-        }
-
-        .absen-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            flex: 0 1 auto;
-        }
-
-        .select-status {
-            padding: 12px 14px;
-            border-radius: 12px;
-            border: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            background-color: var(--putih);
-            color: var(--teks-utama);
-            cursor: pointer;
-            min-height: 46px;
-        }
+        .absen-hero-info { flex: 1 1 260px; min-width: 0; }
+        .absen-hero h2 { font-size: clamp(1.2rem, 2.4vw, 1.5rem); margin-bottom: 6px; }
+        .absen-hero p { color: #E2E8F0; font-size: 0.9rem; }
 
         .btn-absen {
-            background-color: var(--kuning-jangkar);
-            color: var(--hitam-kemudi);
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 800;
-            font-size: 0.92rem;
-            padding: 12px 22px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
-            transition: transform 0.2s, background-color 0.2s;
+            background-color: var(--kuning-jangkar); color: var(--hitam-kemudi);
+            font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.9rem;
+            padding: 12px 20px; border: none; border-radius: 12px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); transition: transform 0.2s, background-color 0.2s;
             min-height: 46px;
         }
 
-        .btn-absen:hover:not(:disabled) {
-            background-color: #FFE933;
-            transform: translateY(-2px);
+        .btn-absen:hover:not(:disabled) { background-color: #FFE933; transform: translateY(-2px); }
+        .btn-absen:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn-absen.sudah-absen { background-color: var(--hijau-sukses); color: var(--putih); }
+
+        .btn-sekunder {
+            background-color: #EFF6FF; color: var(--biru-utama);
+            border: 1px solid #BFDBFE; font-weight: 700; font-size: 0.85rem;
+            padding: 10px 16px; border-radius: 10px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 42px;
         }
 
-        .btn-absen:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
+        .btn-sekunder:hover { background-color: #DBEAFE; }
 
-        .btn-absen.sudah-absen {
-            background-color: var(--hijau-sukses);
-            color: var(--putih);
-        }
-
-        /* SYARAT LATAR BELAKANG TEMPAT LATIHAN */
         .syarat-banner {
-            background-color: #FFFBEB;
-            border: 1.5px solid #F59E0B;
-            color: #92400E;
-            padding: 14px 16px;
-            border-radius: 14px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            margin-bottom: 18px;
+            background-color: #FFFBEB; border: 1.5px solid #F59E0B; color: #92400E;
+            padding: 14px 16px; border-radius: 14px; font-size: 0.88rem; font-weight: 600;
+            display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px;
         }
 
-        .syarat-banner i {
-            color: #D97706;
-            font-size: 1.15rem;
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
+        .syarat-banner i { color: #D97706; font-size: 1.15rem; margin-top: 2px; flex-shrink: 0; }
 
         .syarat-checklist-box {
-            background-color: #F8FAFC;
-            border: 1px solid var(--border-warna);
-            border-radius: 14px;
-            padding: 16px;
-            margin-top: 12px;
+            background-color: #F8FAFC; border: 1px solid var(--border-warna);
+            border-radius: 14px; padding: 14px 16px; margin-top: 12px;
         }
 
         .syarat-check-label {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            font-size: 0.86rem;
-            font-weight: 600;
-            color: var(--teks-utama);
-            cursor: pointer;
-            line-height: 1.45;
+            display: flex; align-items: flex-start; gap: 10px;
+            font-size: 0.86rem; font-weight: 600; color: var(--teks-utama);
+            cursor: pointer; line-height: 1.45;
         }
 
         .syarat-check-label input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            margin-top: 2px;
-            accent-color: var(--biru-utama);
-            flex-shrink: 0;
-            cursor: pointer;
+            width: 18px; height: 18px; margin-top: 2px;
+            accent-color: var(--biru-utama); flex-shrink: 0; cursor: pointer;
         }
 
         .absen-feedback {
-            display: none;
-            padding: 14px 16px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            margin-bottom: 18px;
+            display: none; padding: 14px 16px; border-radius: 12px;
+            font-weight: 600; font-size: 0.9rem; margin-bottom: 18px;
         }
 
-        .absen-feedback.sukses {
-            display: block;
-            background-color: #DCFCE7;
-            color: #166534;
-            border: 1px solid #86EFAC;
+        .absen-feedback.sukses { display: block; background-color: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+        .absen-feedback.peringatan { display: block; background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+
+        .qr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+
+        .qr-preview-box {
+            background: #F8FAFC; border: 1.5px dashed #94A3B8; border-radius: 16px;
+            padding: 20px; text-align: center; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 12px; min-height: 240px;
         }
 
-        .absen-feedback.peringatan {
-            display: block;
-            background-color: #FEE2E2;
-            color: #991B1B;
-            border: 1px solid #FCA5A5;
-        }
+        #qr-reader { width: 100%; max-width: 360px; margin: 12px auto 0; border-radius: 12px; overflow: hidden; }
 
-        /* TABEL RIWAYAT ABSEN */
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
+        .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.86rem; }
 
-        table {
-            width: 100%;
-            min-width: 520px;
-            border-collapse: collapse;
-            font-size: 0.88rem;
-        }
+        th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-warna); }
+        th { background-color: #F1F5F9; color: var(--biru-gelap); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; white-space: nowrap; }
 
-        th, td {
-            padding: 12px 14px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-warna);
-            white-space: nowrap;
-        }
+        .badge-hadir { background-color: #DCFCE7; color: #15803D; padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+        .badge-sku { background-color: #DBEAFE; color: var(--biru-utama); padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
 
-        th {
-            background-color: #F1F5F9;
-            color: var(--biru-gelap);
-            font-weight: 700;
-            font-size: 0.78rem;
-            text-transform: uppercase;
+        .inline-select { padding: 6px 8px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 0.8rem; font-weight: 600; background: var(--putih); }
+        .btn-aksi-sm {
+            background: var(--biru-utama); color: var(--putih); border: none; border-radius: 8px;
+            padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
         }
+        .btn-aksi-sm:hover { background: var(--biru-gelap); }
+        .btn-bantara { background: #15803D; }
+        .btn-bantara:hover { background: #166534; }
+        .btn-hapus-sm { background: #FEE2E2; color: #991B1B; border: none; border-radius: 8px; padding: 6px 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+        .btn-hapus-sm:hover { background: var(--merah-sayap); color: var(--putih); }
 
-        .badge-hadir {
-            background-color: #DCFCE7;
-            color: #15803D;
-            padding: 4px 10px;
-            border-radius: 50px;
-            font-size: 0.76rem;
-            font-weight: 700;
-        }
-
-        .badge-izin {
-            background-color: #FEF9C3;
-            color: #A16207;
-            padding: 4px 10px;
-            border-radius: 50px;
-            font-size: 0.76rem;
-            font-weight: 700;
-        }
-
-        /* =========================================
-           PROFIL ANGGOTA
-           ========================================= */
-        .profile-grid {
-            display: grid;
-            grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
-            gap: 20px;
-            align-items: start;
-        }
-
-        .profile-card-left {
-            text-align: center;
-        }
+        .profile-grid { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); gap: 20px; align-items: start; }
+        .profile-card-left { text-align: center; }
 
         .profile-avatar-lg {
-            width: 96px;
-            height: 96px;
-            border-radius: 50%;
-            margin: 0 auto 14px;
-            background-color: var(--biru-utama);
-            color: var(--kuning-jangkar);
-            border: 4px solid var(--kuning-jangkar);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            font-weight: 800;
+            width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 14px;
+            background-color: var(--biru-utama); color: var(--kuning-jangkar);
+            border: 4px solid var(--kuning-jangkar); display: flex; align-items: center;
+            justify-content: center; font-size: 2rem; font-weight: 800;
         }
 
         .pill-ambalan {
-            display: inline-block;
-            background-color: #DBEAFE;
-            color: var(--biru-utama);
-            padding: 6px 14px;
-            border-radius: 50px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            margin-top: 10px;
+            display: inline-block; background-color: #DBEAFE; color: var(--biru-utama);
+            padding: 6px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; margin-top: 10px;
         }
 
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
+        .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: 700; font-size: 0.84rem; margin-bottom: 6px; color: var(--teks-utama); }
+
+        .form-input, .form-textarea {
+            width: 100%; padding: 11px 14px; border: 1.5px solid #CBD5E1;
+            border-radius: 10px; font-size: 0.9rem; background-color: var(--putih);
         }
 
-        .form-group {
-            margin-bottom: 16px;
-        }
+        .form-input { min-height: 44px; }
+        .form-textarea { min-height: 84px; resize: vertical; }
+        .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--biru-utama); }
 
-        .form-group label {
-            display: block;
-            font-weight: 700;
-            font-size: 0.84rem;
-            margin-bottom: 6px;
-            color: var(--teks-utama);
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 11px 14px;
-            border: 1.5px solid #CBD5E1;
-            border-radius: 10px;
-            font-size: 0.92rem;
-            min-height: 44px;
-            background-color: var(--putih);
-        }
-
-        .form-textarea {
-            width: 100%;
-            padding: 11px 14px;
-            border: 1.5px solid #CBD5E1;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            min-height: 84px;
-            background-color: var(--putih);
-            resize: vertical;
-        }
-
-        .form-input:focus, .form-textarea:focus {
-            outline: none;
-            border-color: var(--biru-utama);
-        }
-
-        .form-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-        }
+        .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 
         .btn-simpan {
-            background-color: var(--biru-utama);
-            color: var(--putih);
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 700;
-            font-size: 0.88rem;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 44px;
+            background-color: var(--biru-utama); color: var(--putih);
+            font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.88rem;
+            padding: 12px 20px; border: none; border-radius: 10px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
         }
 
-        .btn-simpan:hover:not(:disabled) {
-            background-color: var(--biru-gelap);
-        }
+        .btn-simpan:hover:not(:disabled) { background-color: var(--biru-gelap); }
+        .btn-simpan:disabled { opacity: 0.65; cursor: not-allowed; }
 
-        .btn-simpan:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-
-        /* =========================================
-           DOKUMENTASI KEGIATAN
-           ========================================= */
-        .doc-form-box {
-            background-color: #F8FAFC;
-            border: 1px solid var(--border-warna);
-            border-radius: 16px;
-            padding: 18px;
-            margin-bottom: 22px;
-        }
-
-        .doc-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
-        .filter-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
+        .doc-form-box { background-color: #F8FAFC; border: 1px solid var(--border-warna); border-radius: 16px; padding: 18px; margin-bottom: 22px; }
+        .doc-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }
+        .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
 
         .filter-btn {
-            padding: 8px 14px;
-            border-radius: 50px;
-            border: 1px solid var(--border-warna);
-            background-color: var(--putih);
-            color: var(--teks-sekunder);
-            font-weight: 600;
-            font-size: 0.82rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            min-height: 38px;
+            padding: 8px 14px; border-radius: 50px; border: 1px solid var(--border-warna);
+            background-color: var(--putih); color: var(--teks-sekunder); font-weight: 600;
+            font-size: 0.82rem; cursor: pointer; transition: all 0.2s; min-height: 38px;
         }
 
-        .filter-btn.active, .filter-btn:hover {
-            background-color: var(--biru-utama);
-            color: var(--putih);
-            border-color: var(--biru-utama);
-        }
+        .filter-btn.active, .filter-btn:hover { background-color: var(--biru-utama); color: var(--putih); border-color: var(--biru-utama); }
 
-        .doc-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-        }
+        .doc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 
         .doc-card {
-            background-color: var(--putih);
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid var(--border-warna);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
+            background-color: var(--putih); border-radius: 16px; overflow: hidden;
+            border: 1px solid var(--border-warna); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            display: flex; flex-direction: column; min-width: 0;
         }
 
-        .doc-thumb {
-            height: 156px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--putih);
-            font-size: 2.5rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .doc-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
+        .doc-thumb { height: 156px; display: flex; align-items: center; justify-content: center; color: var(--putih); font-size: 2.5rem; position: relative; overflow: hidden; }
+        .doc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
         .doc-tag {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            background-color: rgba(17, 24, 39, 0.82);
-            color: var(--kuning-jangkar);
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            z-index: 2;
+            position: absolute; top: 12px; left: 12px; background-color: rgba(17, 24, 39, 0.82);
+            color: var(--kuning-jangkar); padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; z-index: 2;
         }
 
-        .doc-body {
-            padding: 16px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
+        .doc-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .doc-body h4 { font-size: 0.98rem; color: var(--biru-gelap); margin-bottom: 6px; }
+        .doc-body p { font-size: 0.84rem; color: var(--teks-sekunder); margin-bottom: 14px; }
+        .doc-meta { font-size: 0.76rem; color: var(--biru-utama); font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-        .doc-body h4 {
-            font-size: 0.98rem;
-            color: var(--biru-gelap);
-            margin-bottom: 6px;
-        }
-
-        .doc-body p {
-            font-size: 0.84rem;
-            color: var(--teks-sekunder);
-            margin-bottom: 14px;
-        }
-
-        .doc-meta {
-            font-size: 0.76rem;
-            color: var(--biru-utama);
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .btn-hapus-doc {
-            background: #FEE2E2;
-            color: #991B1B;
-            border: none;
-            border-radius: 6px;
-            padding: 4px 8px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-hapus-doc:hover {
-            background: var(--merah-sayap);
-            color: var(--putih);
-        }
-
-        /* BOTTOM NAV (KHUSUS HP) */
         .bottom-nav {
-            display: none;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            display: none; position: fixed; bottom: 0; left: 0; right: 0;
             height: calc(var(--bottomnav-height) + env(safe-area-inset-bottom));
             padding-bottom: env(safe-area-inset-bottom);
-            background-color: var(--putih);
-            border-top: 1px solid var(--border-warna);
-            box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
-            z-index: 850;
+            background-color: var(--putih); border-top: 1px solid var(--border-warna);
+            box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06); z-index: 850;
         }
 
-        .bottom-nav-inner {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            height: var(--bottomnav-height);
-        }
+        .bottom-nav-inner { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--bottomnav-height); }
 
         .bottom-nav-btn, .bottom-nav-link {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-            background: transparent;
-            border: none;
-            color: var(--teks-sekunder);
-            font-size: 0.68rem;
-            font-weight: 700;
-            cursor: pointer;
-            padding: 4px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; background: transparent; border: none; color: var(--teks-sekunder);
+            font-size: 0.68rem; font-weight: 700; cursor: pointer; padding: 4px;
         }
 
-        .bottom-nav-btn i, .bottom-nav-link i {
-            font-size: 1.05rem;
-        }
+        .bottom-nav-btn i, .bottom-nav-link i { font-size: 1.05rem; }
+        .bottom-nav-btn.active { color: var(--biru-utama); }
 
-        .bottom-nav-btn.active {
-            color: var(--biru-utama);
-        }
+        .overlay-backdrop { display: none; position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 900; }
+        .overlay-backdrop.active { display: block; }
 
-        /* BACKDROP SIDEBAR */
-        .overlay-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 900;
-        }
-
-        .overlay-backdrop.active {
-            display: block;
-        }
-
-        /* =========================================
-           BREAKPOINTS RESPONSIF
-           ========================================= */
         @media (max-width: 1024px) {
-            .stats-grid, .doc-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-            .profile-grid {
-                grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-            }
+            .stats-grid, .doc-grid, .qr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .profile-grid { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); }
         }
 
         @media (max-width: 768px) {
-            :root {
-                --sidebar-width: 260px;
-            }
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.open {
-                transform: translateX(0);
-            }
-            .main-wrapper {
-                margin-left: 0;
-                padding-bottom: calc(var(--bottomnav-height) + env(safe-area-inset-bottom) + 12px);
-            }
-            .mobile-toggle {
-                display: inline-flex;
-            }
-            .bottom-nav {
-                display: block;
-            }
-            .stats-grid, .profile-grid, .form-grid-2, .doc-grid {
-                grid-template-columns: 1fr;
-            }
-            .absen-controls, .select-status, .btn-absen, .btn-simpan {
-                width: 100%;
-            }
-            .jam-digital, .mini-name {
-                display: none;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .topbar {
-                padding: 8px 12px;
-            }
-            .mini-avatar {
-                width: 34px;
-                height: 34px;
-                font-size: 0.78rem;
-            }
+            :root { --sidebar-width: 265px; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; padding-bottom: calc(var(--bottomnav-height) + env(safe-area-inset-bottom) + 12px); }
+            .mobile-toggle { display: inline-flex; }
+            .bottom-nav { display: block; }
+            .stats-grid, .profile-grid, .form-grid-2, .doc-grid, .qr-grid { grid-template-columns: 1fr; }
+            .btn-absen, .btn-simpan { width: 100%; }
+            .jam-digital, .mini-name { display: none; }
         }
     </style>
 </head>
 <body>
 
+    <!-- =========================================
+         LAYAR LOGIN WAJIB
+         ========================================= -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <img src="https://gambar.yosfatma.my.id/logo.jpg" onerror="this.style.display='none';" alt="Logo Ambalan">
+                </div>
+                <h1>Login Dashboard Ambalan</h1>
+                <p>Yos Sudarso – Fatmawati • Silakan login untuk melanjutkan</p>
+            </div>
+
+            <div id="login-error" class="login-error"></div>
+
+            <form id="form-login">
+                <div class="form-group">
+                    <label for="login-nama">Nama Lengkap</label>
+                    <input type="text" id="login-nama" class="form-input" placeholder="Contoh: Raka Pratama" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-nta">Nomor Tanda Anggota (NTA)</label>
+                    <input type="text" id="login-nta" class="form-input" placeholder="Contoh: 04.12.2026.018" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-jabatan">Jabatan</label>
+                    <select id="login-jabatan" class="form-input">
+                        <option value="Anggota">Anggota</option>
+                        <option value="Pinsa Putra">Pinsa Putra</option>
+                        <option value="Pinsa Putri">Pinsa Putri</option>
+                        <option value="Pelatih">Pelatih</option>
+                        <option value="Pembina">Pembina</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-ambalan">Satuan Ambalan</label>
+                    <select id="login-ambalan" class="form-input">
+                        <option value="Ambalan Yos Sudarso (Putra)">Ambalan Yos Sudarso (Putra)</option>
+                        <option value="Ambalan Fatmawati (Putri)">Ambalan Fatmawati (Putri)</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="btn-login" class="btn-simpan" style="width: 100%;">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Masuk ke Dashboard</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================
+         DASHBOARD UTAMA
+         ========================================= -->
     <div id="overlay" class="overlay-backdrop"></div>
 
     <div class="dashboard-layout">
-        <!-- SIDEBAR -->
         <aside id="sidebar" class="sidebar" aria-label="Navigasi Samping">
             <div>
                 <div class="sidebar-brand">
@@ -957,18 +556,22 @@
                     </div>
                     <div>
                         <div class="sidebar-brand-title">YOSFATMA</div>
-                        <div class="sidebar-brand-sub">Dashboard Penegak</div>
+                        <div class="sidebar-brand-sub">Ambalan Penegak</div>
                     </div>
                 </div>
 
                 <div class="nav-menu">
                     <button class="nav-item active" data-tab="absen">
-                        <i class="fa-solid fa-clipboard-check"></i>
-                        <span>Tombol Absen</span>
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>Absen & QR</span>
+                    </button>
+                    <button class="nav-item hidden-role" data-tab="anggota" data-pengurus-only="true">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>Kelola Anggota</span>
                     </button>
                     <button class="nav-item" data-tab="profil">
                         <i class="fa-solid fa-user-shield"></i>
-                        <span>Profil Anggota</span>
+                        <span>Profil & Jabatan</span>
                     </button>
                     <button class="nav-item" data-tab="dokumentasi">
                         <i class="fa-solid fa-photo-film"></i>
@@ -978,6 +581,10 @@
             </div>
 
             <div class="sidebar-footer">
+                <button type="button" id="btn-logout" class="btn-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar (Logout)</span>
+                </button>
                 <a href="index.html" class="btn-beranda">
                     <i class="fa-solid fa-house"></i>
                     <span>Kembali ke Beranda</span>
@@ -985,24 +592,24 @@
             </div>
         </aside>
 
-        <!-- MAIN CONTENT -->
         <div class="main-wrapper">
             <header class="topbar">
                 <div class="topbar-left">
                     <button id="mobile-toggle" class="mobile-toggle" aria-label="Buka Menu Samping">
                         <i class="fa-solid fa-bars"></i>
                     </button>
-                    <h1 id="page-title" class="page-title">Tombol Absen</h1>
+                    <h1 id="page-title" class="page-title">Absen & QR</h1>
                 </div>
 
                 <div class="topbar-right">
+                    <span id="badge-jabatan-top" class="badge-jabatan-top">Anggota</span>
                     <div class="jam-digital">
                         <i class="fa-regular fa-clock"></i>
                         <span id="clock-display">--:--:--</span>
                     </div>
                     <div class="mini-profile">
-                        <div id="mini-initials" class="mini-avatar">RA</div>
-                        <span id="mini-name" class="mini-name">Raka Pratama</span>
+                        <div id="mini-initials" class="mini-avatar">AG</div>
+                        <span id="mini-name" class="mini-name">Anggota</span>
                     </div>
                 </div>
             </header>
@@ -1026,23 +633,23 @@
                         </div>
                         <div class="stat-text">
                             <div class="stat-label">Tingkat SKU</div>
-                            <div id="stat-sku" class="stat-value">Penegak Laksana</div>
+                            <div id="stat-sku" class="stat-value">Tamu Ambalan</div>
                         </div>
                     </div>
 
                     <div class="stat-card">
                         <div class="stat-icon" style="background-color: #FEE2E2; color: var(--merah-sayap);">
-                            <i class="fa-solid fa-folder-open"></i>
+                            <i class="fa-solid fa-users"></i>
                         </div>
                         <div class="stat-text">
-                            <div class="stat-label">Arsip Dokumentasi</div>
-                            <div id="total-doc" class="stat-value">0 Kegiatan</div>
+                            <div class="stat-label">Anggota / Dokumentasi</div>
+                            <div id="total-doc" class="stat-value">0 Anggota • 0 Doc</div>
                         </div>
                     </div>
                 </div>
 
                 <!-- =========================================
-                     TAB 1: TOMBOL ABSEN
+                     TAB 1: ABSEN & QR
                      ========================================= -->
                 <section id="tab-absen" class="tab-panel active">
                     <div class="absen-hero">
@@ -1050,14 +657,10 @@
                             <h2>Absensi Kegiatan Ambalan</h2>
                             <p id="tanggal-hari-ini">Sesi Latihan & Apel Ambalan Yos Sudarso – Fatmawati</p>
                         </div>
-                        <div class="absen-controls">
-                            <select id="status-absen" class="select-status" aria-label="Status Kehadiran">
-                                <option value="Hadir">Hadir (Di Tempat Latihan)</option>
-                                <option value="Izin">Izin (Keperluan Sekolah/Keluarga)</option>
-                            </select>
-                            <button id="btn-absen-sekarang" class="btn-absen">
-                                <i class="fa-solid fa-fingerprint"></i>
-                                <span>Absen Sekarang</span>
+                        <div id="anggota-absen-controls">
+                            <button id="btn-buka-scanner" class="btn-absen">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Scan QR dari Pinsa</span>
                             </button>
                         </div>
                     </div>
@@ -1065,18 +668,57 @@
                     <div class="syarat-banner">
                         <i class="fa-solid fa-location-dot"></i>
                         <div>
-                            <strong>Syarat Absensi Tempat Latihan:</strong> Absen kehadiran wajib mencantumkan <strong>nama / titik tempat latihan</strong> dan mencentang pernyataan bahwa kamu berada di <strong>latar belakang tempat latihan</strong> ambalan.
+                            <strong>Aturan Absen:</strong> Anggota biasa absen dengan <strong>Scan QR dari Pinsa</strong> (atau memasukkan kode QR sesi dari Pinsa), mengisi <strong>nama / titik tempat latihan</strong>, dan mencentang pernyataan <strong>latar belakang tempat latihan</strong>. Pengurus (Pembina, Pelatih, Pinsa Putra, Pinsa Putri) dapat membuat QR absen untuk sesi latihan.
                         </div>
                     </div>
 
                     <div id="absen-feedback" class="absen-feedback"></div>
 
-                    <div class="card-box">
-                        <h3 style="color: var(--biru-gelap); margin-bottom: 14px;">Syarat Latar Belakang Tempat Latihan</h3>
+                    <div id="panel-buat-qr" class="card-box" style="display: none;">
+                        <h3 style="color: var(--biru-gelap); margin-bottom: 14px;">
+                            <i class="fa-solid fa-qrcode"></i> Buat QR Absen Sesi Latihan (Pengurus)
+                        </h3>
+                        <div class="qr-grid">
+                            <div>
+                                <div class="form-group">
+                                    <label for="qr-tempat-latihan">Nama / Titik Tempat Latihan</label>
+                                    <input type="text" id="qr-tempat-latihan" class="form-input" placeholder="Contoh: Lapangan Upacara / Sanggar Pramuka">
+                                </div>
+                                <div class="form-group">
+                                    <label for="qr-kode-sesi">Kode Sesi QR (Otomatis / Custom)</label>
+                                    <input type="text" id="qr-kode-sesi" class="form-input" placeholder="Contoh: YOSFATMA-141226">
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" id="btn-generate-qr" class="btn-simpan">
+                                        <i class="fa-solid fa-bolt"></i>
+                                        <span>Generate & Aktifkan QR</span>
+                                    </button>
+                                </div>
+                            </div>
 
-                        <div class="form-group" style="margin-bottom: 12px;">
-                            <label for="input-lokasi-latihan">Nama / Titik Tempat Latihan</label>
-                            <input type="text" id="input-lokasi-latihan" class="form-input" placeholder="Contoh: Lapangan Upacara / Sanggar Pramuka">
+                            <div class="qr-preview-box">
+                                <canvas id="qr-canvas"></canvas>
+                                <div id="qr-info-teks" style="font-size: 0.82rem; font-weight: 700; color: var(--biru-gelap);">
+                                    Belum ada QR aktif dibuat.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="panel-scan-qr" class="card-box">
+                        <h3 style="color: var(--biru-gelap); margin-bottom: 14px;">
+                            <i class="fa-solid fa-camera-viewfinder"></i> Scan QR dari Pinsa & Syarat Tempat Latihan
+                        </h3>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="input-kode-qr-scan">Kode QR dari Pinsa (Hasil Scan / Ketik Manual)</label>
+                                <input type="text" id="input-kode-qr-scan" class="form-input" placeholder="Scan QR Pinsa atau ketik kode QR aktif">
+                            </div>
+                            <div class="form-group">
+                                <label for="input-lokasi-latihan">Nama / Titik Tempat Latihan</label>
+                                <input type="text" id="input-lokasi-latihan" class="form-input" placeholder="Contoh: Lapangan Upacara / Sanggar Pramuka">
+                            </div>
                         </div>
 
                         <div class="syarat-checklist-box">
@@ -1085,6 +727,19 @@
                                 <span>Saya menyatakan berada di area dengan <strong>latar belakang tempat latihan</strong> ambalan yang sesuai.</span>
                             </label>
                         </div>
+
+                        <div class="form-actions" style="margin-top: 16px;">
+                            <button type="button" id="btn-toggle-kamera" class="btn-sekunder">
+                                <i class="fa-solid fa-video"></i>
+                                <span>Buka / Tutup Kamera QR</span>
+                            </button>
+                            <button type="button" id="btn-absen-sekarang" class="btn-absen">
+                                <i class="fa-solid fa-fingerprint"></i>
+                                <span>Kirim Absen Hadir</span>
+                            </button>
+                        </div>
+
+                        <div id="qr-reader"></div>
                     </div>
 
                     <div class="card-box">
@@ -1093,15 +748,17 @@
                             <table>
                                 <thead>
                                     <tr>
+                                        <th>Anggota</th>
                                         <th>Tanggal</th>
                                         <th>Waktu</th>
                                         <th>Tempat Latihan</th>
+                                        <th>Kode QR</th>
                                         <th>Status</th>
                                     </tr>
                                 </thead>
                                 <tbody id="riwayat-absen-body">
                                     <tr>
-                                        <td colspan="4" style="color: var(--teks-sekunder); text-align: center;">Memuat riwayat absensi...</td>
+                                        <td colspan="6" style="color: var(--teks-sekunder); text-align: center;">Memuat riwayat absensi...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -1110,58 +767,159 @@
                 </section>
 
                 <!-- =========================================
-                     TAB 2: PROFIL ANGGOTA
+                     TAB 2: KELOLA ANGGOTA (PENGURUS)
+                     ========================================= -->
+                <section id="tab-anggota" class="tab-panel">
+                    <div class="card-box">
+                        <h3 style="color: var(--biru-gelap); margin-bottom: 14px;">
+                            <i class="fa-solid fa-user-plus"></i> Tambah Anggota Pramuka
+                        </h3>
+                        <form id="form-tambah-anggota">
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="anggota-nama">Nama Lengkap</label>
+                                    <input type="text" id="anggota-nama" class="form-input" placeholder="Nama lengkap anggota" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="anggota-nta">Nomor Tanda Anggota (NTA)</label>
+                                    <input type="text" id="anggota-nta" class="form-input" placeholder="Contoh: 04.12.2026.025" required>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="anggota-kelas">Kelas / Gugus Depan</label>
+                                    <input type="text" id="anggota-kelas" class="form-input" placeholder="Contoh: X IPA 2" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="anggota-ambalan">Satuan Ambalan</label>
+                                    <select id="anggota-ambalan" class="form-input">
+                                        <option value="Ambalan Yos Sudarso (Putra)">Ambalan Yos Sudarso (Putra)</option>
+                                        <option value="Ambalan Fatmawati (Putri)">Ambalan Fatmawati (Putri)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="anggota-jabatan">Jabatan</label>
+                                    <select id="anggota-jabatan" class="form-input">
+                                        <option value="Anggota">Anggota</option>
+                                        <option value="Pinsa Putra">Pinsa Putra</option>
+                                        <option value="Pinsa Putri">Pinsa Putri</option>
+                                        <option value="Pelatih">Pelatih</option>
+                                        <option value="Pembina">Pembina</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="anggota-sku">Tingkat SKU Awal</label>
+                                    <select id="anggota-sku" class="form-input">
+                                        <option value="Tamu Ambalan">Tamu Ambalan</option>
+                                        <option value="Penegak Bantara">Penegak Bantara</option>
+                                        <option value="Penegak Laksana">Penegak Laksana</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" id="btn-simpan-anggota" class="btn-simpan">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    <span>Simpan Anggota</span>
+                                </button>
+                                <span id="notif-anggota" style="display: none; font-weight: 700; font-size: 0.88rem;"></span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-box">
+                        <h3 style="color: var(--biru-gelap); margin-bottom: 14px;">
+                            <i class="fa-solid fa-award"></i> Daftar Anggota, Jabatan & Kenaikan Pangkat Bantara
+                        </h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nama & NTA</th>
+                                        <th>Kelas / Ambalan</th>
+                                        <th>Jabatan</th>
+                                        <th>Tingkat SKU</th>
+                                        <th>Aksi Jabatan & Pangkat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="daftar-anggota-body">
+                                    <tr>
+                                        <td colspan="5" style="color: var(--teks-sekunder); text-align: center;">Memuat data anggota...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================
+                     TAB 3: PROFIL & JABATAN
                      ========================================= -->
                 <section id="tab-profil" class="tab-panel">
                     <div class="profile-grid">
                         <div class="card-box profile-card-left">
-                            <div id="profil-avatar" class="profile-avatar-lg">RA</div>
-                            <h3 id="profil-nama-tampil" style="color: var(--biru-gelap);">Raka Pratama</h3>
-                            <p id="profil-kelas-tampil" style="color: var(--teks-sekunder); font-size: 0.88rem; margin-top: 4px;">XI IPA 1 • NTA: 04.12.2026.018</p>
-                            <span id="profil-ambalan-badge" class="pill-ambalan">Ambalan Yos Sudarso (Putra)</span>
+                            <div id="profil-avatar" class="profile-avatar-lg">AG</div>
+                            <h3 id="profil-nama-tampil" style="color: var(--biru-gelap);">Anggota</h3>
+                            <p id="profil-kelas-tampil" style="color: var(--teks-sekunder); font-size: 0.88rem; margin-top: 4px;">- • NTA: -</p>
+                            <span id="profil-jabatan-badge" class="pill-ambalan">Jabatan: Anggota</span>
                         </div>
 
                         <div class="card-box">
-                            <h3 style="color: var(--biru-gelap); margin-bottom: 16px;">Data Profil Anggota</h3>
+                            <h3 style="color: var(--biru-gelap); margin-bottom: 16px;">Data Profil & Jabatan</h3>
                             <form id="form-profil">
                                 <div class="form-grid-2">
                                     <div class="form-group">
                                         <label for="input-nama">Nama Lengkap</label>
-                                        <input type="text" id="input-nama" class="form-input" value="Raka Pratama" required>
+                                        <input type="text" id="input-nama" class="form-input" required>
                                     </div>
                                     <div class="form-group">
                                         <label for="input-nta">Nomor Tanda Anggota (NTA)</label>
-                                        <input type="text" id="input-nta" class="form-input" value="04.12.2026.018" required>
+                                        <input type="text" id="input-nta" class="form-input" required>
                                     </div>
                                 </div>
 
                                 <div class="form-grid-2">
                                     <div class="form-group">
                                         <label for="input-kelas">Kelas / Gugus Depan</label>
-                                        <input type="text" id="input-kelas" class="form-input" value="XI IPA 1" required>
+                                        <input type="text" id="input-kelas" class="form-input" required>
                                     </div>
                                     <div class="form-group">
-                                        <label for="input-ambalan">Satuan Ambalan</label>
-                                        <select id="input-ambalan" class="form-input">
-                                            <option value="Ambalan Yos Sudarso (Putra)" selected>Ambalan Yos Sudarso (Putra)</option>
-                                            <option value="Ambalan Fatmawati (Putri)">Ambalan Fatmawati (Putri)</option>
+                                        <label for="input-jabatan">Jabatan</label>
+                                        <select id="input-jabatan" class="form-input">
+                                            <option value="Anggota">Anggota</option>
+                                            <option value="Pinsa Putra">Pinsa Putra</option>
+                                            <option value="Pinsa Putri">Pinsa Putri</option>
+                                            <option value="Pelatih">Pelatih</option>
+                                            <option value="Pembina">Pembina</option>
                                         </select>
                                     </div>
                                 </div>
 
                                 <div class="form-grid-2">
                                     <div class="form-group">
-                                        <label for="input-wa">Nomor WhatsApp</label>
-                                        <input type="tel" id="input-wa" class="form-input" value="081234567890" required>
+                                        <label for="input-ambalan">Satuan Ambalan</label>
+                                        <select id="input-ambalan" class="form-input">
+                                            <option value="Ambalan Yos Sudarso (Putra)">Ambalan Yos Sudarso (Putra)</option>
+                                            <option value="Ambalan Fatmawati (Putri)">Ambalan Fatmawati (Putri)</option>
+                                        </select>
                                     </div>
                                     <div class="form-group">
                                         <label for="input-sku">Tingkat SKU</label>
                                         <select id="input-sku" class="form-input">
                                             <option value="Tamu Ambalan">Tamu Ambalan</option>
                                             <option value="Penegak Bantara">Penegak Bantara</option>
-                                            <option value="Penegak Laksana" selected>Penegak Laksana</option>
+                                            <option value="Penegak Laksana">Penegak Laksana</option>
                                         </select>
                                     </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="input-wa">Nomor WhatsApp</label>
+                                    <input type="tel" id="input-wa" class="form-input" required>
                                 </div>
 
                                 <div class="form-actions">
@@ -1169,9 +927,7 @@
                                         <i class="fa-solid fa-floppy-disk"></i>
                                         <span>Simpan Perubahan Profil</span>
                                     </button>
-                                    <span id="notif-profil" style="display: none; color: var(--hijau-sukses); font-weight: 700; font-size: 0.88rem;">
-                                        <i class="fa-solid fa-circle-check"></i> Profil tersimpan ke Supabase!
-                                    </span>
+                                    <span id="notif-profil" style="display: none; font-weight: 700; font-size: 0.88rem;"></span>
                                 </div>
                             </form>
                         </div>
@@ -1179,14 +935,14 @@
                 </section>
 
                 <!-- =========================================
-                     TAB 3: DOKUMENTASI
+                     TAB 4: DOKUMENTASI
                      ========================================= -->
                 <section id="tab-dokumentasi" class="tab-panel">
                     <div class="card-box">
                         <div class="doc-toolbar">
                             <div>
                                 <h3 style="color: var(--biru-gelap);">Dokumentasi Kegiatan Ambalan</h3>
-                                <p style="color: var(--teks-sekunder); font-size: 0.86rem;">Arsip kegiatan tersimpan di Supabase Database & foto di Bucket <code>dokumentasi</code>.</p>
+                                <p style="color: var(--teks-sekunder); font-size: 0.86rem;">Foto kegiatan tersimpan di Bucket <code>dokumentasi</code> & arsip di Supabase Database.</p>
                             </div>
                             <div class="filter-group" role="group" aria-label="Filter Dokumentasi">
                                 <button class="filter-btn active" data-filter="Semua">Semua</button>
@@ -1197,7 +953,7 @@
                         </div>
 
                         <div class="doc-form-box">
-                            <h4 style="color: var(--biru-gelap); margin-bottom: 12px;"><i class="fa-solid fa-cloud-arrow-up"></i> Tambah Dokumentasi Kegiatan</h4>
+                            <h4 style="color: var(--biru-gelap); margin-bottom: 12px;"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Foto & Dokumentasi Kegiatan</h4>
                             <form id="form-dokumentasi">
                                 <div class="form-grid-2">
                                     <div class="form-group">
@@ -1257,8 +1013,12 @@
     <nav class="bottom-nav" aria-label="Navigasi Bawah">
         <div class="bottom-nav-inner">
             <button class="bottom-nav-btn active" data-tab="absen">
-                <i class="fa-solid fa-clipboard-check"></i>
+                <i class="fa-solid fa-qrcode"></i>
                 <span>Absen</span>
+            </button>
+            <button class="bottom-nav-btn" data-tab="anggota" data-pengurus-only="true">
+                <i class="fa-solid fa-users-gear"></i>
+                <span>Anggota</span>
             </button>
             <button class="bottom-nav-btn" data-tab="profil">
                 <i class="fa-solid fa-user-shield"></i>
@@ -1268,98 +1028,42 @@
                 <i class="fa-solid fa-photo-film"></i>
                 <span>Dokumen</span>
             </button>
-            <a href="index.html" class="bottom-nav-link">
-                <i class="fa-solid fa-house"></i>
-                <span>Beranda</span>
-            </a>
         </div>
     </nav>
 
     <script>
-        // =========================================
-        // INISIALISASI SUPABASE
-        // =========================================
         const SUPABASE_URL = 'https://iieohdkiwkblkrlliize.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eop_USrxaSxJ_aWUsXoNyw_tJHTn7xF';
         const BUCKET_DOKUMENTASI = 'dokumentasi';
         const ANGGOTA_ID = 'anggota_utama';
+        const SESSION_KEY = 'yosfatma_session_v1';
+        const JABATAN_PENGURUS = ['Pembina', 'Pelatih', 'Pinsa Putra', 'Pinsa Putri'];
 
         const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-        // =========================================
-        // NAVIGASI TAB & SIDEBAR
-        // =========================================
-        const navItems = document.querySelectorAll('.nav-item');
-        const bottomNavBtns = document.querySelectorAll('.bottom-nav-btn');
-        const tabPanels = document.querySelectorAll('.tab-panel');
-        const pageTitle = document.getElementById('page-title');
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('overlay');
-        const mobileToggle = document.getElementById('mobile-toggle');
-
-        const judulTab = {
-            absen: 'Tombol Absen',
-            profil: 'Profil Anggota',
-            dokumentasi: 'Dokumentasi Kegiatan'
+        let profilAktif = {
+            id: ANGGOTA_ID,
+            nama: '',
+            nta: '',
+            kelas: 'XI IPA 1',
+            ambalan: 'Ambalan Yos Sudarso (Putra)',
+            jabatan: 'Anggota',
+            wa: '081234567890',
+            tingkat_sku: 'Tamu Ambalan'
         };
 
-        function switchTab(target) {
-            navItems.forEach(n => n.classList.toggle('active', n.getAttribute('data-tab') === target));
-            bottomNavBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === target));
-            tabPanels.forEach(panel => panel.classList.toggle('active', panel.id === `tab-${target}`));
-            pageTitle.textContent = judulTab[target] || 'Dashboard';
-            sidebar.classList.remove('open');
-            overlay.classList.remove('active');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        let daftarAnggota = [];
+        let daftarDokumentasi = [];
+        let kategoriAktif = 'Semua';
+        let qrScannerInstance = null;
+        let kameraAktif = false;
+
+        function isPengurus(jabatan) {
+            return JABATAN_PENGURUS.includes(jabatan);
         }
 
-        navItems.forEach(item => {
-            item.addEventListener('click', () => switchTab(item.getAttribute('data-tab')));
-        });
-
-        bottomNavBtns.forEach(btn => {
-            btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
-        });
-
-        mobileToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('active');
-        });
-
-        overlay.addEventListener('click', () => {
-            sidebar.classList.remove('open');
-            overlay.classList.remove('active');
-        });
-
-        // =========================================
-        // JAM DIGITAL & TANGGAL OTOMATIS
-        // =========================================
-        const tglEl = document.getElementById('tanggal-hari-ini');
-        if (tglEl) {
-            const hariIni = new Date().toLocaleDateString('id-ID', {
-                weekday: 'long',
-                day: '2-digit',
-                month: 'long',
-                year: 'numeric'
-            });
-            tglEl.textContent = `${hariIni} • Sesi Latihan & Apel Ambalan`;
-        }
-
-        function updateClock() {
-            const now = new Date();
-            const jam = String(now.getHours()).padStart(2, '0');
-            const menit = String(now.getMinutes()).padStart(2, '0');
-            const detik = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('clock-display').textContent = `${jam}:${menit}:${detik}`;
-        }
-        updateClock();
-        setInterval(updateClock, 1000);
-
-        // =========================================
-        // HELPER
-        // =========================================
         function getInitials(name) {
-            return name.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AG';
+            return (name || 'AG').trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AG';
         }
 
         function escapeHtml(text) {
@@ -1369,7 +1073,169 @@
         }
 
         // =========================================
-        // PROFIL ANGGOTA (SUPABASE: profil_anggota)
+        // SISTEM LOGIN WAJIB
+        // =========================================
+        const formLogin = document.getElementById('form-login');
+        const loginError = document.getElementById('login-error');
+        const btnLogout = document.getElementById('btn-logout');
+
+        function setAuthenticated(authenticated) {
+            document.body.classList.toggle('is-authenticated', Boolean(authenticated));
+        }
+
+        function showLoginError(msg) {
+            loginError.style.display = 'block';
+            loginError.textContent = msg;
+        }
+
+        formLogin.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.style.display = 'none';
+
+            const nama = document.getElementById('login-nama').value.trim();
+            const nta = document.getElementById('login-nta').value.trim();
+            const jabatan = document.getElementById('login-jabatan').value;
+            const ambalan = document.getElementById('login-ambalan').value;
+
+            if (!nama || !nta) {
+                showLoginError('Nama lengkap dan NTA wajib diisi untuk login.');
+                return;
+            }
+
+            const btnLogin = document.getElementById('btn-login');
+            btnLogin.disabled = true;
+
+            const { data: anggotaCocok } = await db
+                .from('daftar_anggota')
+                .select('*')
+                .eq('nta', nta)
+                .maybeSingle();
+
+            const sessionData = {
+                id: ANGGOTA_ID,
+                nama: anggotaCocok?.nama || nama,
+                nta,
+                kelas: anggotaCocok?.kelas || 'XI IPA 1',
+                ambalan: anggotaCocok?.ambalan || ambalan,
+                jabatan: anggotaCocok?.jabatan || jabatan,
+                tingkat_sku: anggotaCocok?.tingkat_sku || 'Tamu Ambalan',
+                wa: anggotaCocok?.wa || '081234567890'
+            };
+
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+            await db.from('profil_anggota').upsert({
+                ...sessionData,
+                updated_at: new Date().toISOString()
+            });
+
+            btnLogin.disabled = false;
+            terapkanTampilanProfil(sessionData);
+            setAuthenticated(true);
+            await muatSemuaDataDashboard();
+        });
+
+        btnLogout.addEventListener('click', async () => {
+            if (kameraAktif && qrScannerInstance) {
+                await qrScannerInstance.stop().catch(() => {});
+                qrScannerInstance.clear().catch(() => {});
+                kameraAktif = false;
+                document.getElementById('qr-reader').innerHTML = '';
+            }
+            sessionStorage.removeItem(SESSION_KEY);
+            setAuthenticated(false);
+        });
+
+        // =========================================
+        // NAVIGASI & PERAN JABATAN
+        // =========================================
+        const navItems = document.querySelectorAll('.nav-item');
+        const bottomNavBtns = document.querySelectorAll('.bottom-nav-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        const pageTitle = document.getElementById('page-title');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const badgeJabatanTop = document.getElementById('badge-jabatan-top');
+        const panelBuatQr = document.getElementById('panel-buat-qr');
+
+        const judulTab = {
+            absen: 'Absen & QR',
+            anggota: 'Kelola Anggota',
+            profil: 'Profil & Jabatan',
+            dokumentasi: 'Dokumentasi Kegiatan'
+        };
+
+        function applyRoleUI() {
+            const pengurus = isPengurus(profilAktif.jabatan);
+            badgeJabatanTop.textContent = profilAktif.jabatan;
+            panelBuatQr.style.display = pengurus ? 'block' : 'none';
+
+            navItems.forEach(item => {
+                if (item.getAttribute('data-pengurus-only') === 'true') {
+                    item.classList.toggle('hidden-role', !pengurus);
+                }
+            });
+
+            bottomNavBtns.forEach(btn => {
+                if (btn.getAttribute('data-pengurus-only') === 'true') {
+                    btn.style.display = pengurus ? 'flex' : 'none';
+                }
+            });
+
+            const tabAnggotaAktif = document.getElementById('tab-anggota').classList.contains('active');
+            if (!pengurus && tabAnggotaAktif) {
+                switchTab('absen');
+            }
+        }
+
+        function switchTab(target) {
+            if (target === 'anggota' && !isPengurus(profilAktif.jabatan)) {
+                target = 'absen';
+            }
+            navItems.forEach(n => n.classList.toggle('active', n.getAttribute('data-tab') === target));
+            bottomNavBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === target));
+            tabPanels.forEach(panel => panel.classList.toggle('active', panel.id === `tab-${target}`));
+            pageTitle.textContent = judulTab[target] || 'Dashboard';
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        navItems.forEach(item => item.addEventListener('click', () => switchTab(item.getAttribute('data-tab'))));
+        bottomNavBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        });
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        // =========================================
+        // JAM DIGITAL & TANGGAL
+        // =========================================
+        const tglEl = document.getElementById('tanggal-hari-ini');
+        if (tglEl) {
+            const hariIni = new Date().toLocaleDateString('id-ID', {
+                weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+            });
+            tglEl.textContent = `${hariIni} • Sesi Latihan & Apel Ambalan`;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock-display').textContent = [
+                String(now.getHours()).padStart(2, '0'),
+                String(now.getMinutes()).padStart(2, '0'),
+                String(now.getSeconds()).padStart(2, '0')
+            ].join(':');
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // =========================================
+        // PROFIL ANGGOTA
         // =========================================
         const formProfil = document.getElementById('form-profil');
         const btnSimpanProfil = document.getElementById('btn-simpan-profil');
@@ -1377,57 +1243,26 @@
         const statSkuEl = document.getElementById('stat-sku');
 
         function terapkanTampilanProfil(data) {
-            const nama = data.nama || 'Raka Pratama';
-            const nta = data.nta || '04.12.2026.018';
-            const kelas = data.kelas || 'XI IPA 1';
-            const ambalan = data.ambalan || 'Ambalan Yos Sudarso (Putra)';
-            const wa = data.wa || '081234567890';
-            const sku = data.tingkat_sku || 'Penegak Laksana';
-            const inisial = getInitials(nama);
+            profilAktif = { ...profilAktif, ...data };
+            const inisial = getInitials(profilAktif.nama);
 
-            document.getElementById('input-nama').value = nama;
-            document.getElementById('input-nta').value = nta;
-            document.getElementById('input-kelas').value = kelas;
-            document.getElementById('input-ambalan').value = ambalan;
-            document.getElementById('input-wa').value = wa;
-            document.getElementById('input-sku').value = sku;
+            document.getElementById('input-nama').value = profilAktif.nama;
+            document.getElementById('input-nta').value = profilAktif.nta;
+            document.getElementById('input-kelas').value = profilAktif.kelas;
+            document.getElementById('input-jabatan').value = profilAktif.jabatan;
+            document.getElementById('input-ambalan').value = profilAktif.ambalan;
+            document.getElementById('input-sku').value = profilAktif.tingkat_sku;
+            document.getElementById('input-wa').value = profilAktif.wa;
 
-            document.getElementById('profil-nama-tampil').textContent = nama;
-            document.getElementById('profil-kelas-tampil').textContent = `${kelas} • NTA: ${nta}`;
-            document.getElementById('profil-ambalan-badge').textContent = ambalan;
-            document.getElementById('mini-name').textContent = nama;
+            document.getElementById('profil-nama-tampil').textContent = profilAktif.nama;
+            document.getElementById('profil-kelas-tampil').textContent = `${profilAktif.kelas} • NTA: ${profilAktif.nta}`;
+            document.getElementById('profil-jabatan-badge').textContent = `Jabatan: ${profilAktif.jabatan} • ${profilAktif.ambalan}`;
+            document.getElementById('mini-name').textContent = profilAktif.nama;
             document.getElementById('mini-initials').textContent = inisial;
             document.getElementById('profil-avatar').textContent = inisial;
-            statSkuEl.textContent = sku;
-        }
+            statSkuEl.textContent = profilAktif.tingkat_sku;
 
-        async function muatProfil() {
-            const { data, error } = await db
-                .from('profil_anggota')
-                .select('*')
-                .eq('id', ANGGOTA_ID)
-                .maybeSingle();
-
-            if (error) {
-                console.error('Gagal memuat profil:', error.message);
-                return;
-            }
-
-            if (data) {
-                terapkanTampilanProfil(data);
-            } else {
-                const profilAwal = {
-                    id: ANGGOTA_ID,
-                    nama: 'Raka Pratama',
-                    nta: '04.12.2026.018',
-                    kelas: 'XI IPA 1',
-                    ambalan: 'Ambalan Yos Sudarso (Putra)',
-                    wa: '081234567890',
-                    tingkat_sku: 'Penegak Laksana'
-                };
-                await db.from('profil_anggota').upsert(profilAwal);
-                terapkanTampilanProfil(profilAwal);
-            }
+            applyRoleUI();
         }
 
         formProfil.addEventListener('submit', async (e) => {
@@ -1439,36 +1274,100 @@
                 nama: document.getElementById('input-nama').value.trim(),
                 nta: document.getElementById('input-nta').value.trim(),
                 kelas: document.getElementById('input-kelas').value.trim(),
+                jabatan: document.getElementById('input-jabatan').value,
                 ambalan: document.getElementById('input-ambalan').value,
-                wa: document.getElementById('input-wa').value.trim(),
                 tingkat_sku: document.getElementById('input-sku').value,
+                wa: document.getElementById('input-wa').value.trim(),
                 updated_at: new Date().toISOString()
             };
 
             const { error } = await db.from('profil_anggota').upsert(payload);
             btnSimpanProfil.disabled = false;
 
-            if (error) {
-                alert('Gagal menyimpan profil ke Supabase: ' + error.message);
-                return;
-            }
-
-            terapkanTampilanProfil(payload);
             notifProfil.style.display = 'inline-flex';
             notifProfil.style.alignItems = 'center';
             notifProfil.style.gap = '6px';
-            setTimeout(() => {
-                notifProfil.style.display = 'none';
-            }, 3000);
+
+            if (error) {
+                notifProfil.style.color = '#991B1B';
+                notifProfil.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${escapeHtml(error.message)}`;
+                return;
+            }
+
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+            terapkanTampilanProfil(payload);
+            notifProfil.style.color = 'var(--hijau-sukses)';
+            notifProfil.innerHTML = '<i class="fa-solid fa-circle-check"></i> Profil tersimpan ke Supabase!';
+            setTimeout(() => { notifProfil.style.display = 'none'; }, 3000);
         });
 
         // =========================================
-        // ABSENSI (SUPABASE: absensi)
+        // QR ABSEN (PENGURUS BUAT QR & ANGGOTA SCAN)
         // =========================================
+        const btnGenerateQr = document.getElementById('btn-generate-qr');
+        const qrTempatLatihan = document.getElementById('qr-tempat-latihan');
+        const qrKodeSesi = document.getElementById('qr-kode-sesi');
+        const qrInfoTeks = document.getElementById('qr-info-teks');
+        const qrCanvas = document.getElementById('qr-canvas');
+
+        async function gambarQr(kode, tempat) {
+            if (!window.QRCode) return;
+            const payloadQr = JSON.stringify({ kode, tempat, oleh: profilAktif.jabatan });
+            await window.QRCode.toCanvas(qrCanvas, payloadQr, { width: 170, margin: 1 });
+            qrInfoTeks.textContent = `Kode: ${kode} | Lokasi: ${tempat}`;
+        }
+
+        btnGenerateQr.addEventListener('click', async () => {
+            const tempat = qrTempatLatihan.value.trim();
+            if (!tempat) {
+                alert('Isikan nama / titik tempat latihan terlebih dahulu.');
+                qrTempatLatihan.focus();
+                return;
+            }
+
+            const kode = (qrKodeSesi.value.trim() || `YOSFATMA-${Date.now().toString().slice(-6)}`).toUpperCase();
+            qrKodeSesi.value = kode;
+
+            const { error } = await db.from('sesi_qr_absen').insert({
+                kode_qr: kode,
+                tempat_latihan: tempat,
+                dibuat_oleh_jabatan: profilAktif.jabatan,
+                aktif: true
+            });
+
+            if (error) {
+                alert('Gagal menyimpan sesi QR ke Supabase: ' + error.message);
+                return;
+            }
+
+            await gambarQr(kode, tempat);
+            document.getElementById('input-kode-qr-scan').value = kode;
+            document.getElementById('input-lokasi-latihan').value = tempat;
+            tampilkanPesanAbsen('sukses', `<i class="fa-solid fa-qrcode"></i> QR Absen aktif dibuat dengan kode <strong>${escapeHtml(kode)}</strong> untuk lokasi <strong>${escapeHtml(tempat)}</strong>.`);
+        });
+
+        async function muatQrTerbaru() {
+            const { data } = await db
+                .from('sesi_qr_absen')
+                .select('*')
+                .eq('aktif', true)
+                .order('created_at', { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (data) {
+                qrKodeSesi.value = data.kode_qr;
+                qrTempatLatihan.value = data.tempat_latihan;
+                await gambarQr(data.kode_qr, data.tempat_latihan);
+            }
+        }
+
+        const btnToggleKamera = document.getElementById('btn-toggle-kamera');
+        const btnBukaScanner = document.getElementById('btn-buka-scanner');
+        const inputKodeQrScan = document.getElementById('input-kode-qr-scan');
         const inputLokasiLatihan = document.getElementById('input-lokasi-latihan');
         const centangLatarLatihan = document.getElementById('centang-latar-latihan');
         const btnAbsen = document.getElementById('btn-absen-sekarang');
-        const selectStatus = document.getElementById('status-absen');
         const feedbackAbsen = document.getElementById('absen-feedback');
         const riwayatBody = document.getElementById('riwayat-absen-body');
         const totalHadirEl = document.getElementById('total-hadir');
@@ -1478,13 +1377,57 @@
             feedbackAbsen.innerHTML = html;
         }
 
+        async function toggleKameraQr() {
+            if (!window.Html5Qrcode) {
+                alert('Library kamera QR belum termuat.');
+                return;
+            }
+
+            if (kameraAktif && qrScannerInstance) {
+                await qrScannerInstance.stop();
+                qrScannerInstance.clear();
+                kameraAktif = false;
+                document.getElementById('qr-reader').innerHTML = '';
+                return;
+            }
+
+            qrScannerInstance = new window.Html5Qrcode('qr-reader');
+            try {
+                await qrScannerInstance.start(
+                    { facingMode: 'environment' },
+                    { fps: 10, qrbox: { width: 220, height: 220 } },
+                    async (decodedText) => {
+                        let kode = decodedText.trim();
+                        try {
+                            const parsed = JSON.parse(decodedText);
+                            if (parsed.kode) kode = parsed.kode;
+                            if (parsed.tempat && !inputLokasiLatihan.value.trim()) {
+                                inputLokasiLatihan.value = parsed.tempat;
+                            }
+                        } catch (_) {}
+                        inputKodeQrScan.value = kode;
+                        tampilkanPesanAbsen('sukses', `<i class="fa-solid fa-qrcode"></i> QR Pinsa terbaca: <strong>${escapeHtml(kode)}</strong>. Lengkapi tempat latihan & centang syarat lalu kirim absen.`);
+                        await qrScannerInstance.stop();
+                        qrScannerInstance.clear();
+                        kameraAktif = false;
+                    },
+                    () => {}
+                );
+                kameraAktif = true;
+            } catch (err) {
+                alert('Kamera tidak dapat diakses: ' + err);
+            }
+        }
+
+        btnToggleKamera.addEventListener('click', toggleKameraQr);
+        btnBukaScanner.addEventListener('click', () => {
+            document.getElementById('panel-scan-qr').scrollIntoView({ behavior: 'smooth' });
+            if (!kameraAktif) toggleKameraQr();
+        });
+
         function renderRiwayatAbsen(rows) {
             if (!rows || rows.length === 0) {
-                riwayatBody.innerHTML = `
-                    <tr>
-                        <td colspan="4" style="color: var(--teks-sekunder); text-align: center;">Belum ada riwayat absensi tersimpan.</td>
-                    </tr>
-                `;
+                riwayatBody.innerHTML = `<tr><td colspan="6" style="color: var(--teks-sekunder); text-align: center;">Belum ada riwayat absensi tersimpan.</td></tr>`;
                 totalHadirEl.textContent = '0 Kali';
                 return;
             }
@@ -1492,137 +1435,218 @@
             const jumlahHadir = rows.filter(r => r.status === 'Hadir').length;
             totalHadirEl.textContent = `${jumlahHadir} Kali`;
 
-            riwayatBody.innerHTML = rows.map(row => {
-                const badgeClass = row.status === 'Hadir' ? 'badge-hadir' : 'badge-izin';
-                return `
-                    <tr>
-                        <td>${escapeHtml(row.tanggal)}</td>
-                        <td>${escapeHtml(row.waktu)}</td>
-                        <td>${escapeHtml(row.tempat_latihan)}</td>
-                        <td><span class="${badgeClass}">${escapeHtml(row.status)}</span></td>
-                    </tr>
-                `;
-            }).join('');
+            riwayatBody.innerHTML = rows.map(row => `
+                <tr>
+                    <td><strong>${escapeHtml(row.nama_anggota || profilAktif.nama)}</strong><br><span style="font-size:0.75rem;color:var(--teks-sekunder);">${escapeHtml(row.nta || '')}</span></td>
+                    <td>${escapeHtml(row.tanggal)}</td>
+                    <td>${escapeHtml(row.waktu)}</td>
+                    <td>${escapeHtml(row.tempat_latihan)}</td>
+                    <td><code>${escapeHtml(row.kode_qr || '-')}</code></td>
+                    <td><span class="badge-hadir">${escapeHtml(row.status)}</span></td>
+                </tr>
+            `).join('');
         }
 
         async function muatAbsensi() {
             const { data, error } = await db
                 .from('absensi')
                 .select('*')
-                .eq('anggota_id', ANGGOTA_ID)
                 .order('created_at', { ascending: false })
-                .limit(20);
+                .limit(25);
 
             if (error) {
-                riwayatBody.innerHTML = `
-                    <tr>
-                        <td colspan="4" style="color: #991B1B; text-align: center;">Gagal memuat absensi: ${escapeHtml(error.message)}</td>
-                    </tr>
-                `;
+                riwayatBody.innerHTML = `<tr><td colspan="6" style="color: #991B1B; text-align: center;">Gagal memuat absensi: ${escapeHtml(error.message)}</td></tr>`;
                 return;
             }
-
             renderRiwayatAbsen(data || []);
         }
 
         btnAbsen.addEventListener('click', async () => {
-            const status = selectStatus.value;
+            const kodeQr = inputKodeQrScan.value.trim();
             const lokasiLatihan = inputLokasiLatihan.value.trim();
 
-            if (status === 'Hadir') {
-                if (!lokasiLatihan) {
-                    tampilkanPesanAbsen('peringatan', '<i class="fa-solid fa-circle-xmark"></i> Syarat absen belum terpenuhi: isikan <strong>nama / titik tempat latihan</strong>.');
-                    inputLokasiLatihan.focus();
-                    return;
-                }
-                if (!centangLatarLatihan.checked) {
-                    tampilkanPesanAbsen('peringatan', '<i class="fa-solid fa-circle-xmark"></i> Syarat absen belum terpenuhi: centang pernyataan bahwa kamu berada di <strong>latar belakang tempat latihan</strong>.');
-                    return;
-                }
+            if (!kodeQr) {
+                tampilkanPesanAbsen('peringatan', '<i class="fa-solid fa-circle-xmark"></i> Scan QR dari Pinsa atau masukkan <strong>kode QR sesi</strong> terlebih dahulu.');
+                inputKodeQrScan.focus();
+                return;
+            }
+            if (!lokasiLatihan) {
+                tampilkanPesanAbsen('peringatan', '<i class="fa-solid fa-circle-xmark"></i> Isikan <strong>nama / titik tempat latihan</strong>.');
+                inputLokasiLatihan.focus();
+                return;
+            }
+            if (!centangLatarLatihan.checked) {
+                tampilkanPesanAbsen('peringatan', '<i class="fa-solid fa-circle-xmark"></i> Centang pernyataan bahwa kamu berada di <strong>latar belakang tempat latihan</strong>.');
+                return;
             }
 
             btnAbsen.disabled = true;
-
             const now = new Date();
-            const tanggalStr = now.toLocaleDateString('id-ID', {
-                day: '2-digit',
-                month: 'long',
-                year: 'numeric'
-            });
-            const waktuStr = now.toLocaleTimeString('id-ID', {
-                hour: '2-digit',
-                minute: '2-digit'
-            }) + ' WIB';
-            const ketLokasi = lokasiLatihan || (status === 'Izin' ? 'Izin Tidak di Tempat Latihan' : 'Tempat Latihan');
+            const tanggalStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+            const waktuStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
 
             const { error } = await db.from('absensi').insert({
                 anggota_id: ANGGOTA_ID,
+                nama_anggota: profilAktif.nama,
+                nta: profilAktif.nta,
                 tanggal: tanggalStr,
                 waktu: waktuStr,
-                tempat_latihan: ketLokasi,
-                status
+                tempat_latihan: lokasiLatihan,
+                kode_qr: kodeQr,
+                status: 'Hadir'
             });
 
             btnAbsen.disabled = false;
 
             if (error) {
-                tampilkanPesanAbsen('peringatan', `<i class="fa-solid fa-circle-xmark"></i> Gagal menyimpan absensi ke Supabase: ${escapeHtml(error.message)}`);
+                tampilkanPesanAbsen('peringatan', `<i class="fa-solid fa-circle-xmark"></i> Gagal menyimpan absensi: ${escapeHtml(error.message)}`);
                 return;
             }
 
             btnAbsen.classList.add('sudah-absen');
-            btnAbsen.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Tercatat (${escapeHtml(status)})</span>`;
-            tampilkanPesanAbsen('sukses', `<i class="fa-solid fa-circle-check"></i> Absensi <strong>${escapeHtml(status)}</strong> (${escapeHtml(ketLokasi)}) berhasil disimpan ke Supabase pada pukul <strong>${escapeHtml(waktuStr)}</strong>.`);
-
+            btnAbsen.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Tercatat Hadir</span>';
+            tampilkanPesanAbsen('sukses', `<i class="fa-solid fa-circle-check"></i> Absen QR <strong>${escapeHtml(kodeQr)}</strong> untuk <strong>${escapeHtml(profilAktif.nama)}</strong> di <strong>${escapeHtml(lokasiLatihan)}</strong> berhasil tersimpan.`);
             await muatAbsensi();
         });
 
         // =========================================
-        // DOKUMENTASI (SUPABASE DB + STORAGE BUCKET)
+        // KELOLA ANGGOTA, JABATAN & NAIK PANGKAT BANTARA
+        // =========================================
+        const formTambahAnggota = document.getElementById('form-tambah-anggota');
+        const btnSimpanAnggota = document.getElementById('btn-simpan-anggota');
+        const notifAnggota = document.getElementById('notif-anggota');
+        const daftarAnggotaBody = document.getElementById('daftar-anggota-body');
+
+        function perbaruiStatGabungan() {
+            document.getElementById('total-doc').textContent = `${daftarAnggota.length} Anggota • ${daftarDokumentasi.length} Doc`;
+        }
+
+        function renderDaftarAnggota() {
+            perbaruiStatGabungan();
+            if (!daftarAnggota.length) {
+                daftarAnggotaBody.innerHTML = `<tr><td colspan="5" style="color: var(--teks-sekunder); text-align: center;">Belum ada anggota terdaftar di database.</td></tr>`;
+                return;
+            }
+
+            const opsiJabatan = ['Anggota', 'Pinsa Putra', 'Pinsa Putri', 'Pelatih', 'Pembina'];
+
+            daftarAnggotaBody.innerHTML = daftarAnggota.map(a => {
+                const selectHtml = opsiJabatan.map(j =>
+                    `<option value="${j}" ${a.jabatan === j ? 'selected' : ''}>${j}</option>`
+                ).join('');
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(a.nama)}</strong><br><span style="font-size:0.76rem;color:var(--teks-sekunder);">NTA: ${escapeHtml(a.nta)}</span></td>
+                        <td>${escapeHtml(a.kelas)}<br><span style="font-size:0.76rem;color:var(--teks-sekunder);">${escapeHtml(a.ambalan)}</span></td>
+                        <td><span class="badge-sku">${escapeHtml(a.jabatan)}</span></td>
+                        <td><span class="badge-hadir">${escapeHtml(a.tingkat_sku)}</span></td>
+                        <td style="white-space:nowrap;">
+                            <select class="inline-select" id="jabatan-row-${escapeHtml(a.id)}">${selectHtml}</select>
+                            <button type="button" class="btn-aksi-sm" onclick="ubahJabatanAnggota('${escapeHtml(a.id)}')">Simpan Jabatan</button>
+                            <button type="button" class="btn-aksi-sm btn-bantara" onclick="naikPangkatBantara('${escapeHtml(a.id)}')">Naik Bantara</button>
+                            <button type="button" class="btn-hapus-sm" onclick="hapusAnggota('${escapeHtml(a.id)}')"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function muatDaftarAnggota() {
+            const { data, error } = await db
+                .from('daftar_anggota')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                daftarAnggotaBody.innerHTML = `<tr><td colspan="5" style="color:#991B1B;text-align:center;">Gagal memuat daftar anggota: ${escapeHtml(error.message)}</td></tr>`;
+                return;
+            }
+            daftarAnggota = data || [];
+            renderDaftarAnggota();
+        }
+
+        formTambahAnggota.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            btnSimpanAnggota.disabled = true;
+            notifAnggota.style.display = 'none';
+
+            const payload = {
+                nama: document.getElementById('anggota-nama').value.trim(),
+                nta: document.getElementById('anggota-nta').value.trim(),
+                kelas: document.getElementById('anggota-kelas').value.trim(),
+                ambalan: document.getElementById('anggota-ambalan').value,
+                jabatan: document.getElementById('anggota-jabatan').value,
+                tingkat_sku: document.getElementById('anggota-sku').value
+            };
+
+            const { error } = await db.from('daftar_anggota').insert(payload);
+            btnSimpanAnggota.disabled = false;
+            notifAnggota.style.display = 'inline-flex';
+
+            if (error) {
+                notifAnggota.style.color = '#991B1B';
+                notifAnggota.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${escapeHtml(error.message)}`;
+                return;
+            }
+
+            formTambahAnggota.reset();
+            notifAnggota.style.color = 'var(--hijau-sukses)';
+            notifAnggota.innerHTML = '<i class="fa-solid fa-circle-check"></i> Anggota berhasil ditambahkan!';
+            await muatDaftarAnggota();
+        });
+
+        window.ubahJabatanAnggota = async function(id) {
+            const sel = document.getElementById(`jabatan-row-${id}`);
+            if (!sel) return;
+            const { error } = await db.from('daftar_anggota').update({ jabatan: sel.value }).eq('id', id);
+            if (error) {
+                alert('Gagal mengubah jabatan: ' + error.message);
+                return;
+            }
+            await muatDaftarAnggota();
+        };
+
+        window.naikPangkatBantara = async function(id) {
+            const { error } = await db.from('daftar_anggota').update({ tingkat_sku: 'Penegak Bantara' }).eq('id', id);
+            if (error) {
+                alert('Gagal menaikkan pangkat Bantara: ' + error.message);
+                return;
+            }
+            await muatDaftarAnggota();
+        };
+
+        window.hapusAnggota = async function(id) {
+            if (!confirm('Hapus data anggota ini?')) return;
+            const { error } = await db.from('daftar_anggota').delete().eq('id', id);
+            if (error) {
+                alert('Gagal menghapus anggota: ' + error.message);
+                return;
+            }
+            await muatDaftarAnggota();
+        };
+
+        // =========================================
+        // DOKUMENTASI KEGIATAN
         // =========================================
         const formDokumentasi = document.getElementById('form-dokumentasi');
         const btnSimpanDoc = document.getElementById('btn-simpan-doc');
         const notifDoc = document.getElementById('notif-doc');
         const docGrid = document.getElementById('doc-grid');
-        const totalDocEl = document.getElementById('total-doc');
         const filterBtns = document.querySelectorAll('.filter-btn');
 
-        let daftarDokumentasi = [];
-        let kategoriAktif = 'Semua';
-
-        const warnaKategori = {
-            PTA: 'var(--biru-gelap)',
-            Latihan: 'var(--biru-utama)',
-            Bakti: 'var(--merah-sayap)'
-        };
-
-        const ikonKategori = {
-            PTA: 'fa-campground',
-            Latihan: 'fa-compass',
-            Bakti: 'fa-hands-holding-circle'
-        };
-
-        const labelKategori = {
-            PTA: 'PTA',
-            Latihan: 'Latihan Rutin',
-            Bakti: 'Bakti Sosial'
-        };
+        const warnaKategori = { PTA: 'var(--biru-gelap)', Latihan: 'var(--biru-utama)', Bakti: 'var(--merah-sayap)' };
+        const ikonKategori = { PTA: 'fa-campground', Latihan: 'fa-compass', Bakti: 'fa-hands-holding-circle' };
+        const labelKategori = { PTA: 'PTA', Latihan: 'Latihan Rutin', Bakti: 'Bakti Sosial' };
 
         function renderDokumentasi() {
-            totalDocEl.textContent = `${daftarDokumentasi.length} Kegiatan`;
-
+            perbaruiStatGabungan();
             const filtered = kategoriAktif === 'Semua'
                 ? daftarDokumentasi
                 : daftarDokumentasi.filter(item => item.kategori === kategoriAktif);
 
-            if (filtered.length === 0) {
-                docGrid.innerHTML = `
-                    <div class="doc-card" style="grid-column: 1 / -1;">
-                        <div class="doc-body">
-                            <p style="color: var(--teks-sekunder); text-align: center; margin: 0;">Belum ada dokumentasi untuk kategori ini.</p>
-                        </div>
-                    </div>
-                `;
+            if (!filtered.length) {
+                docGrid.innerHTML = `<div class="doc-card" style="grid-column: 1 / -1;"><div class="doc-body"><p style="color: var(--teks-sekunder); text-align: center; margin: 0;">Belum ada dokumentasi untuk kategori ini.</p></div></div>`;
                 return;
             }
 
@@ -1635,7 +1659,7 @@
                     : `<i class="fa-solid ${icon}"></i>`;
 
                 return `
-                    <div class="doc-card" data-kategori="${escapeHtml(item.kategori)}">
+                    <div class="doc-card">
                         <div class="doc-thumb" style="background-color: ${bg};">
                             <span class="doc-tag">${escapeHtml(tagText)}</span>
                             ${thumbContent}
@@ -1647,7 +1671,7 @@
                             </div>
                             <div class="doc-meta">
                                 <span><i class="fa-regular fa-calendar"></i> ${escapeHtml(item.tanggal_kegiatan)}</span>
-                                <button type="button" class="btn-hapus-doc" onclick="hapusDokumentasi('${escapeHtml(item.id)}')">
+                                <button type="button" class="btn-hapus-sm" onclick="hapusDokumentasi('${escapeHtml(item.id)}')">
                                     <i class="fa-solid fa-trash"></i> Hapus
                                 </button>
                             </div>
@@ -1658,46 +1682,24 @@
         }
 
         async function muatDokumentasi() {
-            const { data, error } = await db
-                .from('dokumentasi')
-                .select('*')
-                .order('created_at', { ascending: false });
-
+            const { data, error } = await db.from('dokumentasi').select('*').order('created_at', { ascending: false });
             if (error) {
-                docGrid.innerHTML = `
-                    <div class="doc-card" style="grid-column: 1 / -1;">
-                        <div class="doc-body">
-                            <p style="color: #991B1B; text-align: center; margin: 0;">Gagal memuat dokumentasi: ${escapeHtml(error.message)}</p>
-                        </div>
-                    </div>
-                `;
+                docGrid.innerHTML = `<div class="doc-card" style="grid-column: 1 / -1;"><div class="doc-body"><p style="color: #991B1B; text-align: center; margin: 0;">Gagal memuat dokumentasi: ${escapeHtml(error.message)}</p></div></div>`;
                 return;
             }
-
             daftarDokumentasi = data || [];
             renderDokumentasi();
         }
 
         async function unggahFotoDokumentasi(file) {
             const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-            const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-            const filePath = `kegiatan/${uniqueName}`;
-
-            const { error: uploadError } = await db.storage
-                .from(BUCKET_DOKUMENTASI)
-                .upload(filePath, file, {
-                    cacheControl: '3600',
-                    upsert: false
-                });
-
-            if (uploadError) {
-                throw new Error('Upload foto ke bucket gagal: ' + uploadError.message);
-            }
-
-            const { data: publicUrlData } = db.storage
-                .from(BUCKET_DOKUMENTASI)
-                .getPublicUrl(filePath);
-
+            const filePath = `kegiatan/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+            const { error: uploadError } = await db.storage.from(BUCKET_DOKUMENTASI).upload(filePath, file, {
+                cacheControl: '3600',
+                upsert: false
+            });
+            if (uploadError) throw new Error('Upload foto ke bucket gagal: ' + uploadError.message);
+            const { data: publicUrlData } = db.storage.from(BUCKET_DOKUMENTASI).getPublicUrl(filePath);
             return publicUrlData?.publicUrl || null;
         }
 
@@ -1707,35 +1709,23 @@
             notifDoc.style.display = 'none';
 
             try {
-                const judul = document.getElementById('doc-judul').value.trim();
-                const kategori = document.getElementById('doc-kategori').value;
-                const tanggalKegiatan = document.getElementById('doc-tanggal').value.trim();
-                const deskripsi = document.getElementById('doc-deskripsi').value.trim();
-                const fileInput = document.getElementById('doc-foto');
-                const file = fileInput.files && fileInput.files[0];
-
-                let fotoUrl = null;
-                if (file) {
-                    fotoUrl = await unggahFotoDokumentasi(file);
-                }
+                const file = document.getElementById('doc-foto').files?.[0];
+                const fotoUrl = file ? await unggahFotoDokumentasi(file) : null;
 
                 const { error } = await db.from('dokumentasi').insert({
-                    judul,
-                    kategori,
-                    tanggal_kegiatan: tanggalKegiatan,
-                    deskripsi,
+                    judul: document.getElementById('doc-judul').value.trim(),
+                    kategori: document.getElementById('doc-kategori').value,
+                    tanggal_kegiatan: document.getElementById('doc-tanggal').value.trim(),
+                    deskripsi: document.getElementById('doc-deskripsi').value.trim(),
                     foto_url: fotoUrl
                 });
 
-                if (error) {
-                    throw new Error('Gagal menyimpan data dokumentasi: ' + error.message);
-                }
+                if (error) throw new Error('Gagal menyimpan dokumentasi: ' + error.message);
 
                 formDokumentasi.reset();
                 notifDoc.style.display = 'inline-flex';
                 notifDoc.style.color = 'var(--hijau-sukses)';
                 notifDoc.innerHTML = '<i class="fa-solid fa-circle-check"></i> Dokumentasi tersimpan ke Supabase!';
-
                 await muatDokumentasi();
             } catch (err) {
                 notifDoc.style.display = 'inline-flex';
@@ -1747,8 +1737,7 @@
         });
 
         window.hapusDokumentasi = async function(id) {
-            if (!confirm('Hapus dokumentasi ini dari Supabase?')) return;
-
+            if (!confirm('Hapus dokumentasi ini?')) return;
             const item = daftarDokumentasi.find(d => String(d.id) === String(id));
             if (item && item.foto_url) {
                 const marker = `/object/public/${BUCKET_DOKUMENTASI}/`;
@@ -1758,13 +1747,11 @@
                     await db.storage.from(BUCKET_DOKUMENTASI).remove([storagePath]);
                 }
             }
-
             const { error } = await db.from('dokumentasi').delete().eq('id', id);
             if (error) {
                 alert('Gagal menghapus dokumentasi: ' + error.message);
                 return;
             }
-
             await muatDokumentasi();
         };
 
@@ -1778,11 +1765,37 @@
         });
 
         // =========================================
-        // MUAT DATA AWAL
+        // INISIALISASI SESI LOGIN
         // =========================================
-        muatProfil();
-        muatAbsensi();
-        muatDokumentasi();
+        async function muatSemuaDataDashboard() {
+            await Promise.all([
+                muatAbsensi(),
+                muatDaftarAnggota(),
+                muatDokumentasi(),
+                muatQrTerbaru()
+            ]);
+        }
+
+        (async function init() {
+            const rawSession = sessionStorage.getItem(SESSION_KEY);
+            if (!rawSession) {
+                setAuthenticated(false);
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(rawSession);
+                if (!parsed?.nama || !parsed?.nta) {
+                    setAuthenticated(false);
+                    return;
+                }
+                terapkanTampilanProfil(parsed);
+                setAuthenticated(true);
+                await muatSemuaDataDashboard();
+            } catch (_) {
+                setAuthenticated(false);
+            }
+        })();
     </script>
 </body>
 </html>
